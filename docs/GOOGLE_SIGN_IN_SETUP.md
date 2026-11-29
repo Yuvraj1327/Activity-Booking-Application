@@ -20,7 +20,7 @@ Configure the OAuth consent screen first, then create **three** OAuth client IDs
 | Type | Settings | Used for |
 |---|---|---|
 | **Web application** | Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback` | Supabase provider + `GOOGLE_WEB_CLIENT_ID` |
-| **Android** | Package `com.zuruv.zuruv` + SHA-1 of each signing key (debug: `cd apps/mobile_app/android && ./gradlew signingReport`; also Play App Signing SHA-1 for release) | Native Android sign-in (no ID goes in the app) |
+| **Android** | Package `com.zuruv.zuruv` + SHA-1 of each signing key (debug: `cd apps/mobile_app/android && ./gradlew signingReport`; also Play App Signing SHA-1 for release). No client secret exists for this type. | `GOOGLE_ANDROID_CLIENT_ID` (validated only; the plugin matches package + SHA-1, it takes no Android ID parameter) |
 | **iOS** | Bundle ID `com.zuruv.zuruv` | `GOOGLE_IOS_CLIENT_ID` |
 
 ## 2. Supabase dashboard
@@ -35,8 +35,9 @@ Configure the OAuth consent screen first, then create **three** OAuth client IDs
 GOOGLE_AUTH_ENABLED=true
 GOOGLE_WEB_CLIENT_ID=<web client id>.apps.googleusercontent.com
 GOOGLE_IOS_CLIENT_ID=<ios client id>.apps.googleusercontent.com
+GOOGLE_ANDROID_CLIENT_ID=<android client id>.apps.googleusercontent.com
 ```
-These are public identifiers (no secrets). The Google **client secret** lives only in Supabase.
+The three IDs must be distinct and end in `.apps.googleusercontent.com`; a mix-up is reported at sign-in (details in debug builds). These are public identifiers (no secrets). The Google **client secret** lives only in Supabase.
 
 Then run `./tool/sync_native_keys.sh`. It writes `GOOGLE_IOS_REVERSED_CLIENT_ID` into the git-ignored
 `ios/Flutter/Secrets.xcconfig`, which `Info.plist` uses as the Google callback URL scheme.

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, debugPrint, defaultTargetPlatform, kDebugMode;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
@@ -106,10 +107,19 @@ class SupabaseAuthGateway implements AuthGateway {
   /// Native Google account picker, then the ID token is exchanged for a Supabase session.
   /// The SDK emits `signedIn`, which makes the auth controller fetch/create the profile.
   Future<void> _signInWithGoogleNative() async {
+    final problems = AppEnv.validateGoogleClientIds();
+    if (problems.isNotEmpty) {
+      debugPrint('Google client ID configuration problem: ${problems.join('; ')}');
+      throw AuthActionException(kDebugMode ? problems.join('. ') : 'Google sign-in is not available right now.');
+    }
+    // serverClientId = WEB client (token audience Supabase checks). clientId = IOS client, iOS only: on
+    // Android the plugin ignores clientId and matches package + SHA-1 to the ANDROID client.
     final google = GoogleSignIn(
       scopes: const ['email', 'profile'],
       serverClientId: AppEnv.googleWebClientId,
-      clientId: AppEnv.googleIosClientId.isEmpty ? null : AppEnv.googleIosClientId,
+      clientId: defaultTargetPlatform == TargetPlatform.iOS && AppEnv.googleIosClientId.isNotEmpty
+          ? AppEnv.googleIosClientId
+          : null,
     );
     final GoogleSignInAccount? account;
     try {
@@ -119,7 +129,9 @@ class SupabaseAuthGateway implements AuthGateway {
       if (e.code == GoogleSignIn.kNetworkError) {
         throw const AuthActionException('Cannot reach Google. Check your connection.');
       }
-      throw const AuthActionException('Google sign-in failed. Please try again.');
+      // Never swallow the real cause: keep code + message in the logs (no tokens are involved here).
+      debugPrint('Google sign-in PlatformException code=${e.code} message=${e.message} details=${e.details}');
+      throw AuthActionException(_googleFailure(e));
     }
     if (account == null) throw const AuthCancelledException();
     final tokens = await account.authentication;
@@ -132,6 +144,22 @@ class SupabaseAuthGateway implements AuthGateway {
       idToken: idToken,
       accessToken: tokens.accessToken,
     );
+  }
+
+  /// ApiException 10 / 12500 / 12501 are Google Play services codes: 10 = DEVELOPER_ERROR (package name or
+  /// signing SHA-1 not registered for an Android OAuth client), 12500 = sign-in failed (consent screen).
+  static String _googleFailure(PlatformException e) {
+    final raw = '${e.code} ${e.message} ${e.details}';
+    if (raw.contains('ApiException: 10')) {
+      return kDebugMode
+          ? 'Google sign-in is misconfigured (DEVELOPER_ERROR 10): register this app\'s package name and SHA-1 on an Android OAuth client.'
+          : 'Google sign-in is not available right now. Please use e-mail or try again later.';
+    }
+    if (raw.contains('ApiException: 12500')) return 'Google sign-in could not complete. Check the OAuth consent screen setup.';
+    if (raw.contains('ApiException: 7') || e.code == 'network_error') {
+      return 'Cannot reach Google. Check your connection.';
+    }
+    return kDebugMode ? 'Google sign-in failed (${e.code}: ${e.message}).' : 'Google sign-in failed. Please try again.';
   }
 
   @override

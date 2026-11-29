@@ -112,11 +112,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const Row(children: [Expanded(child: Divider()), Padding(padding: EdgeInsets.all(8), child: Text('or')), Expanded(child: Divider())]),
           const SizedBox(height: 8),
           if (AppEnv.googleAuthEnabled)
-            OutlinedButton.icon(
-              onPressed: _loading ? null : () => _run(() => controller.signInWithOAuth(OAuthKind.google)),
-              icon: const Icon(Icons.g_mobiledata, size: 28),
-              label: const Text('Continue with Google'),
-            ),
+            _GoogleButton(onPressed: _loading ? null : () => _run(() => controller.signInWithOAuth(OAuthKind.google))),
           if (AppEnv.appleAuthEnabled && defaultTargetPlatform == TargetPlatform.iOS) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
@@ -201,6 +197,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
+  Future<void> _google() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authControllerProvider.notifier).signInWithOAuth(OAuthKind.google);
+    } on AuthCancelledException {
+      // The user closed the Google sheet: stay here, no error.
+    } catch (e) {
+      if (mounted) setState(() => _error = _message(e));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cfg = ref.watch(authUiConfigProvider);
@@ -269,6 +281,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ],
           ),
         ),
+        // Google sign-ups are always customers, so the shortcut is hidden for business accounts.
+        if (AppEnv.googleAuthEnabled && !isOwner) ...[
+          const SizedBox(height: 24),
+          const Row(children: [Expanded(child: Divider()), Padding(padding: EdgeInsets.all(8), child: Text('or')), Expanded(child: Divider())]),
+          const SizedBox(height: 8),
+          _GoogleButton(onPressed: _loading ? null : _google),
+        ],
       ],
     );
   }
@@ -634,6 +653,28 @@ class AuthErrorScreen extends ConsumerWidget {
         const SizedBox(height: 12),
         OutlinedButton(onPressed: controller.signOut, child: const Text('Sign out')),
       ],
+    );
+  }
+}
+
+/// "Continue with Google": a touch more prominent than the other social buttons (taller, bolder,
+/// brand-tinted outline) without competing with the primary action.
+class _GoogleButton extends StatelessWidget {
+  const _GoogleButton({required this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(50),
+        side: BorderSide(color: primary.withValues(alpha: 0.6), width: 1.4),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+      ),
+      icon: const Icon(Icons.g_mobiledata, size: 32),
+      label: const Text('Continue with Google'),
     );
   }
 }
