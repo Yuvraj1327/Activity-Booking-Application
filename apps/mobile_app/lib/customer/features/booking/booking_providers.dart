@@ -21,6 +21,14 @@ final bookingDetailProvider = FutureProvider.autoDispose.family<Booking, String>
   return ref.watch(bookingRepositoryProvider).get(id);
 });
 
+/// The QR payload of one booking. Auto-disposed so the secret leaves memory when the screen closes.
+final checkinQrProvider = FutureProvider.autoDispose.family<CheckinQr, String>((ref, id) {
+  return ref.watch(bookingRepositoryProvider).checkinQr(id);
+});
+
+/// How often the open details screen asks whether the venue has scanned the code yet.
+final checkinPollIntervalProvider = Provider<Duration>((ref) => const Duration(seconds: 6));
+
 String newIdempotencyKey() {
   final r = Random.secure();
   final bytes = List<int>.generate(16, (_) => r.nextInt(256));

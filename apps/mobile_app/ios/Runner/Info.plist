@@ -49,6 +49,8 @@
 	<string>$(GOOGLE_MAPS_API_KEY_IOS)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>ZURUV uses your location to show venues near you. It is optional.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>ZURUV uses the camera to scan a customer's booking QR code and check them in.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>ZURUV needs access to your photos so you can choose a profile picture or add venue photos.</string>
 	<key>CFBundleURLTypes</key>

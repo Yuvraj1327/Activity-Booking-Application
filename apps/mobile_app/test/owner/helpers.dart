@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_shared/flutter_shared.dart';
@@ -9,6 +11,7 @@ import 'package:zuruv/core/config/app_config.dart';
 import 'package:zuruv/core/settings/settings_repository.dart';
 import 'package:zuruv/core/storage/preferences.dart';
 import '../settings_fakes.dart';
+import 'package:zuruv/owner/features/bookings/qr_scanner_view.dart';
 import 'package:zuruv/owner/features/profile/avatar_service.dart';
 import 'package:zuruv/owner/features/venue_form/venue_form_screen.dart';
 import 'package:zuruv/owner/shared/models/models.dart';
@@ -251,6 +254,37 @@ class FakeOwnerRepository implements OwnerRepository {
     return OwnerBookingPage(items: bookingList.where((b) => wanted.contains(b.status)).toList(), hasMore: false);
   }
 
+  // ---- QR check-in: behaves like the server (unknown code, once-only, scripted refusals)
+  final Map<String, CheckinResult> scanCodes = {}; // QR payload -> what the server would answer
+  final Set<String> checkedIn = {};
+  final List<String> scans = [];
+  Object? checkInError; // thrown once, then cleared
+  Completer<void>? checkInGate;
+
+  @override
+  Future<CheckinResult> checkIn(String qrPayload) async {
+    scans.add(qrPayload);
+    if (checkInGate != null) await checkInGate!.future;
+    if (checkInError != null) {
+      final e = checkInError!;
+      checkInError = null;
+      throw e;
+    }
+    final result = scanCodes[qrPayload];
+    if (result == null) {
+      throw const ApiException(statusCode: 404, code: 'CHECKIN_TOKEN_INVALID', message: 'This QR code is not a valid check-in code.');
+    }
+    if (!checkedIn.add(result.bookingId)) {
+      throw ApiException(
+        statusCode: 409,
+        code: 'ALREADY_CHECKED_IN',
+        message: 'This booking has already been checked in.',
+        details: {'booking_code': result.code, 'checked_in_at': result.checkedInAt.toIso8601String()},
+      );
+    }
+    return result;
+  }
+
   @override
   Future<OwnerBooking> booking(String id) async {
     final found = bookingList.where((b) => b.id == id);
@@ -444,8 +478,9 @@ MeResponse meWith(AppRole role, {String name = 'Asha'}) => MeResponse(
     );
 
 class TestEnv {
-  TestEnv({FakeAuthGateway? gateway, FakeOwnerRepository? repo, FakePhotoPicker? picker, FakeSettingsRepository? settings})
+  TestEnv({FakeAuthGateway? gateway, FakeOwnerRepository? repo, FakePhotoPicker? picker, FakeSettingsRepository? settings, FakeScanner? scanner})
       : settings = settings ?? FakeSettingsRepository(),
+        scanner = scanner ?? FakeScanner(),
         gateway = gateway ?? FakeAuthGateway(hasSession: true, me: meWith(AppRole.owner)),
         repo = repo ?? FakeOwnerRepository(),
         picker = picker ?? FakePhotoPicker(null);
@@ -454,6 +489,7 @@ class TestEnv {
   final FakeOwnerRepository repo;
   final FakePhotoPicker picker;
   final FakeSettingsRepository settings;
+  final FakeScanner scanner;
 
   Future<Widget> app({Map<String, Object> prefs = const {PrefKeys.onboardingDone: true, PrefKeys.ownerOnboardingDone: true}}) async {
     SharedPreferences.setMockInitialValues(prefs);
@@ -465,6 +501,7 @@ class TestEnv {
         ownerRepositoryProvider.overrideWithValue(repo),
         avatarServiceProvider.overrideWithValue(FakeAvatarService()),
         photoPickerProvider.overrideWithValue(picker),
+        qrScannerBuilderProvider.overrideWithValue(scanner.builder),
         settingsRepositoryProvider.overrideWithValue(settings..profile = gateway.me?.profile),
       ],
       child: const ZuruvApp(),
@@ -488,17 +525,54 @@ Finder inNavBar(String label) => find.descendant(of: find.byType(NavigationBar),
 Future<void> reveal(WidgetTester tester, Finder finder, {double delta = 300}) =>
     tester.scrollUntilVisible(finder, delta, scrollable: find.byType(Scrollable).first);
 
+/// Stands in for the camera: a placeholder box, and [emit] plays "the camera just read this QR code".
+class FakeScanner {
+  void Function(String code)? _onCode;
+  int built = 0;
+  bool get cameraOn => _onCode != null;
+
+  Widget builder(BuildContext context, void Function(String code) onCode) {
+    _onCode = onCode;
+    built++;
+    return _FakeCamera(onDispose: () => _onCode = null);
+  }
+
+  void emit(String code) => _onCode?.call(code);
+}
+
+class _FakeCamera extends StatefulWidget {
+  const _FakeCamera({required this.onDispose});
+  final VoidCallback onDispose;
+
+  @override
+  State<_FakeCamera> createState() => _FakeCameraState();
+}
+
+class _FakeCameraState extends State<_FakeCamera> {
+  @override
+  void dispose() {
+    widget.onDispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const ColoredBox(color: Colors.black, child: Center(child: Text('camera')));
+}
+
 OwnerBooking bookingOf(
   String id, {
   String status = 'confirmed',
   String customer = 'Cathy Customer',
   String code = 'ZUR-ABCD2345',
+  String paymentStatus = 'unpaid',
+  String checkinStatus = 'pending',
+  DateTime? checkedInAt,
 }) =>
     OwnerBooking(
       id: id,
       code: code,
       status: status,
-      paymentStatus: 'unpaid',
+      paymentStatus: paymentStatus,
       venueName: 'Ace Arena',
       courtName: 'Court 1',
       bookingDate: '2030-01-07',
@@ -508,6 +582,8 @@ OwnerBooking bookingOf(
       currency: 'INR',
       totalAmountPaise: 50000,
       customerName: customer,
+      checkinStatus: checkinStatus,
+      checkedInAt: checkedInAt,
       history: [BookingEvent(toStatus: status, actorRole: 'customer', createdAt: DateTime(2030, 1, 1))],
     );
 

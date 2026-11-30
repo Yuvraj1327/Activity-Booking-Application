@@ -22,6 +22,8 @@ BOOKING_STATUSES = (
     "refunded",
 )
 
+CHECKIN_STATUSES = ("pending", "checked_in")
+
 
 class Booking(TimestampMixin, Base):
     __tablename__ = "bookings"
@@ -60,6 +62,25 @@ class Booking(TimestampMixin, Base):
         PG_UUID(as_uuid=True), ForeignKey("profiles.id", ondelete="SET NULL")
     )
     cancel_reason: Mapped[str | None] = mapped_column(Text)
+    # QR check-in. Once 'checked_in' the three columns never change (database trigger).
+    checkin_status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'pending'"))
+    checked_in_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    checked_in_by: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("owner_profiles.user_id", ondelete="RESTRICT")
+    )
+
+
+class BookingCheckinToken(Base):
+    """The secret behind a booking's QR code. Server-side only: no grant or policy for the API roles."""
+
+    __tablename__ = "booking_checkin_tokens"
+    booking_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("bookings.id", ondelete="CASCADE"), primary_key=True
+    )
+    token: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()"), nullable=False
+    )
 
 
 class BookingSlot(Base):

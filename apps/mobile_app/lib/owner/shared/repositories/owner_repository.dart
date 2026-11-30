@@ -144,6 +144,13 @@ class OwnerRepository {
       });
 
   // ---- courts and blocked periods
+  /// Sends a scanned customer QR code to the server, which does ALL the checking (valid code, this
+  /// owner's venue, paid, not already checked in). [qrPayload] is a secret: never log or store it.
+  Future<CheckinResult> checkIn(String qrPayload) => apiCall(() async {
+        final res = await _dio.post<Map<String, dynamic>>('/owners/bookings/check-in', data: {'qr_payload': qrPayload});
+        return CheckinResult.fromJson(res.data!);
+      });
+
   Future<List<Court>> courts(String venueId) => apiCall(() async {
         final res = await _dio.get<List<dynamic>>('/owners/venues/$venueId/resources');
         return [for (final c in res.data!) Court.fromJson(c as Map<String, dynamic>)];

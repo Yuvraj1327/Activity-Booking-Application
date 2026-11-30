@@ -2,7 +2,7 @@
 
 Plain PostgreSQL files that build the complete ZURUV database in a Supabase project, so you can run them in the **Supabase SQL Editor** with no tooling. They are generated from, and kept equal to, the Alembic migrations.
 
-> **Source of truth:** `backend/alembic/versions/` (revisions 0001 → 0013). These SQL files are an equivalent, hand-runnable copy of Alembic head. Never edit them on their own: change Alembic first, then update the SQL and run `supabase/verify_sync.sh` (below).
+> **Source of truth:** `backend/alembic/versions/` (revisions 0001 → 0014). These SQL files are an equivalent, hand-runnable copy of Alembic head. Never edit them on their own: change Alembic first, then update the SQL and run `supabase/verify_sync.sh` (below).
 
 ## Files and execution order
 
@@ -24,9 +24,10 @@ Run them **in this order, each one once, on a fresh project**:
 | 10c | `migrations/012_admin_operations.sql` | Admin operations: roles/permissions (existing admins → `super_admin`), platform switches, venue approval + reports, owner KYC (private `kyc-documents` bucket), refunds, disputes, support replies, versioned finance config, immutable ledger, payouts, reconciliation, coupons, CMS; bumps the stamp to `0011` |
 | 10d | `migrations/013_commission_management.sql` | Commission management: `commission_rules` + append-only `commission_rule_versions` (global / activity / venue, with history), immutable `booking_commission_snapshots`, commission columns on `ledger_entries`, `finance_configs.commission_base`; bumps the stamp to `0012` |
 | 10e | `migrations/014_repair_customer_profiles.sql` | Data repair: inserts the missing `customer_profiles` row for any customer that has a `profiles` row but none (the cause of `bookings_customer_id_fkey` on `POST /bookings`); idempotent, inserts only; bumps the stamp to `0013` |
+| 10f | `migrations/015_booking_checkin.sql` | QR check-in (step 1): `bookings.checkin_status` / `checked_in_at` / `checked_in_by`, server-only `booking_checkin_tokens` (one unique secret per paid booking, no API-role grant), once-only check-in trigger; backfills tokens for existing paid bookings; bumps the stamp to `0014` |
 | 11 | `seed.sql` | Reference data only: 17 categories (the 15 sports with icons in the app plus snooker and pickleball), 12 amenities, 10 cities (optional but the apps need categories/cities to be useful) |
 
-49 application tables in total (the 50th table in the database is `alembic_version`).
+50 application tables in total (the 51st table in the database is `alembic_version`).
 
 ### What is *not* in the schema, on purpose
 - **Refunds and payouts exist as tables (012) but are switched off.** The refund policy (Q9) and payout rules (Q10) are open business questions (`docs/OPEN_QUESTIONS.md`); `platform_settings` keeps real refunds and payout records disabled until they are decided. No "transactions" table: `payments` + `payment_events` are the transaction ledger.
@@ -45,14 +46,14 @@ Run them **in this order, each one once, on a fresh project**:
    select count(*) from pg_tables where schemaname='public' and not rowsecurity
      and tablename <> 'alembic_version';                                         -- 0
    select id, public from storage.buckets order by id;                            -- profile-images (false), venue-images (true)
-   select version_num from public.alembic_version;                                -- 0013
+   select version_num from public.alembic_version;                                -- 0014
    ```
 5. Create the first admin (needs the backend checkout; it never needs the service-role key): create the user in **Authentication → Users → Add user**, then from `backend/` with `DATABASE_URL` set to the project's direct/session connection string:
    `python -m scripts.create_admin --email <admin-email> --name "<Name>"`.
 6. Configure the backend (`DATABASE_URL`, `SUPABASE_URL`, …) as in `docs/MANUAL_DEPLOYMENT_GUIDE.md`.
 
 ### Using Alembic instead
-Both routes give the same database. Use **either** the SQL files **or** `alembic upgrade head`, not both. The SQL files stamp `alembic_version = 0013`, so after running them `alembic upgrade head` does nothing and future Alembic migrations apply normally.
+Both routes give the same database. Use **either** the SQL files **or** `alembic upgrade head`, not both. The SQL files stamp `alembic_version = 0014`, so after running them `alembic upgrade head` does nothing and future Alembic migrations apply normally.
 
 ## Safety
 - **Fresh databases only.** `001` aborts with a clear message if `public.profiles` already exists. The files contain no `DROP`, `TRUNCATE` or `DELETE`, and no `UPDATE` of existing rows. `010` runs `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated` (identical to Alembic revision 0003): on a project where you had already created other tables in `public` and relied on the default Supabase API grants, those grants are removed. That is intended for ZURUV and never deletes data.

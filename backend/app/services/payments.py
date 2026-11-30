@@ -54,6 +54,7 @@ from app.schemas.payment import (
     VenueGross,
 )
 from app.services.bookings import BookingService
+from app.services.checkin import CheckinService
 from app.services.notifications import EmailSpec, NotificationService
 from app.utils.search import like_pattern
 
@@ -442,6 +443,7 @@ class PaymentService:
             svc._move(booking, bst.CONFIRMED, "system", None, "Payment verified.")
             booking.confirmed_at = now
             booking.expires_at = None
+            await CheckinService(self.s).issue_token(booking)  # QR check-in secret, one per paid booking
             await notes.queue(
                 user_id=booking.customer_id,
                 type_="booking.confirmed",

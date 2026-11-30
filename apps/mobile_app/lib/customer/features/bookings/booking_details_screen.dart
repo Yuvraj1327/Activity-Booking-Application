@@ -13,6 +13,7 @@ import 'package:zuruv/customer/shared/widgets/common_widgets.dart';
 import 'package:zuruv/customer/features/booking/booking_providers.dart';
 import 'package:zuruv/customer/features/reviews/review_widgets.dart';
 import 'package:zuruv/customer/features/bookings/bookings_screen.dart';
+import 'package:zuruv/customer/features/bookings/checkin_qr_card.dart';
 
 class BookingDetailsScreen extends ConsumerStatefulWidget {
   const BookingDetailsScreen({super.key, required this.bookingId});
@@ -123,6 +124,7 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 4),
         Text('Booking ${b.code}', style: theme.textTheme.bodySmall),
         const SizedBox(height: Gap.xl),
+        CheckinQrSection(booking: b),
         _Line('Court', b.resourceName),
         _Line('Date', prettyDate(b.bookingDate)),
         _Line('Time', '${b.localStart} – ${b.localEnd}'),

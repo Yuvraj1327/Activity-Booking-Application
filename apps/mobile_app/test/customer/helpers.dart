@@ -8,6 +8,7 @@ import 'package:flutter_shared/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuruv/app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zuruv/customer/features/booking/booking_providers.dart';
 import 'package:zuruv/customer/features/venue_details/directions_launcher.dart';
 import 'package:zuruv/core/config/app_config.dart';
 import 'package:zuruv/core/settings/settings_repository.dart';
@@ -148,6 +149,8 @@ Booking bookingOf(
   String code = 'ZUR-ABCD2345',
   List<StatusEvent> history = const [],
   String paymentStatus = 'unpaid',
+  String checkinStatus = 'pending',
+  DateTime? checkedInAt,
 }) =>
     Booking(
       id: id,
@@ -167,8 +170,12 @@ Booking bookingOf(
       totalAmountPaise: 50000,
       expiresAt: DateTime.utc(2030, 1, 7, 8),
       canCancel: canCancel,
+      checkinStatus: checkinStatus,
+      checkedInAt: checkedInAt,
       history: history,
     );
+
+const fakeQrPayload = 'ZURUV1.b1.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
 /// In-memory stand-in for the booking API. Availability and rules are whatever the test says;
 /// the app must display them, never invent them.
@@ -200,6 +207,28 @@ class FakeBookingRepository implements BookingRepository {
   final List<String> idempotencyKeys = [];
   final List<String> availabilityDates = [];
   final List<String> cancelled = [];
+  Object? qrError;
+  Completer<void>? qrGate; // hold the QR request open to observe the loading state
+  final List<String> qrRequests = [];
+
+  @override
+  Future<CheckinQr> checkinQr(String id) async {
+    qrRequests.add(id);
+    if (qrGate != null) await qrGate!.future;
+    if (qrError != null) {
+      final e = qrError!;
+      qrError = null; // fails once; the retry succeeds
+      throw e;
+    }
+    final b = bookings.firstWhere((b) => b.id == id);
+    return CheckinQr(
+      bookingId: id,
+      bookingCode: b.code,
+      checkinStatus: b.checkinStatus,
+      checkedInAt: b.checkedInAt,
+      qrPayload: b.isCheckedIn ? null : fakeQrPayload,
+    );
+  }
 
   @override
   Future<Availability> availability(String venueId, String date, {String? resourceId}) async {
@@ -533,6 +562,7 @@ class TestEnv {
     FakeReviewRepository? reviews,
     FakeDirectionsLauncher? directions,
     FakeSettingsRepository? settings,
+    this.checkinPoll = const Duration(hours: 1),
   })  : settings = settings ?? FakeSettingsRepository(),
         gateway = gateway ?? FakeAuthGateway(hasSession: true, me: meWith(AppRole.customer)),
         venues = venues ?? FakeVenueRepository(),
@@ -556,6 +586,7 @@ class TestEnv {
   final FakeReviewRepository reviews;
   final FakeDirectionsLauncher directions;
   final FakeSettingsRepository settings;
+  final Duration checkinPoll;
 
   Future<Widget> app({Map<String, Object> prefs = const {PrefKeys.onboardingDone: true}}) async {
     SharedPreferences.setMockInitialValues(prefs);
@@ -571,6 +602,7 @@ class TestEnv {
         notificationRepositoryProvider.overrideWithValue(notifications),
         reviewRepositoryProvider.overrideWithValue(reviews),
         directionsLauncherProvider.overrideWithValue(directions),
+        checkinPollIntervalProvider.overrideWithValue(checkinPoll),
         pollConfigProvider.overrideWithValue(const PollConfig(interval: Duration.zero, attempts: 3)),
         profileRepositoryProvider.overrideWithValue(profiles),
         locationServiceProvider.overrideWithValue(location),

@@ -45,7 +45,9 @@ def create_engine_from_settings(settings: Settings) -> AsyncEngine | None:
         "statement_cache_size": settings.db_statement_cache_size,
         "server_settings": {"application_name": "zuruv-api"},
     }
-    kwargs: dict[str, Any] = {"connect_args": connect_args, "pool_pre_ping": True}
+    # hide_parameters: the error text of a failing statement (it gets logged) must not contain bound values,
+    # such as QR tokens.
+    kwargs: dict[str, Any] = {"connect_args": connect_args, "pool_pre_ping": True, "hide_parameters": True}
     if settings.db_use_nullpool:
         kwargs["poolclass"] = NullPool
     else:

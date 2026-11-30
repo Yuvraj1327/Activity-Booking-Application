@@ -13,6 +13,8 @@ final bookingDetailProvider = FutureProvider.autoDispose.family<OwnerBooking, St
   (ref, id) => ref.watch(ownerRepositoryProvider).booking(id),
 );
 
+String _clock(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
 /// One booking at the owner's venue: ID, customer name, court, date, time, duration, amount,
 /// payment and booking status, and the status history. Read-only: no status changes are offered
 /// because owner-side cancellation/confirmation rules are not decided yet.
@@ -59,6 +61,8 @@ class BookingDetailsScreen extends ConsumerWidget {
               line('Amount', formatMoney(b.totalAmountPaise, currency: b.currency)),
               line('Payment', switch (b.paymentStatus) { 'paid' => 'Paid', 'pending' => 'Payment pending', 'failed' => 'Payment failed', 'refunded' => 'Refunded', _ => 'Not paid' }),
               line('Status', b.statusLabel),
+              if (b.paymentStatus == 'paid' && b.status == 'confirmed')
+                line('Check-in', b.isCheckedIn && b.checkedInAt != null ? 'Checked in at ${_clock(b.checkedInAt!.toLocal())}' : 'Not checked in yet'),
               if (b.history.isNotEmpty) ...[
                 const SizedBox(height: Gap.xxl),
                 Text('History', style: theme.textTheme.titleMedium),

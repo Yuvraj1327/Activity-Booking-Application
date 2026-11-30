@@ -22,7 +22,13 @@ from app.models.admin_ops import (
     VenueReport,
 )
 from app.models.base import Base
-from app.models.booking import AvailabilityBlock, Booking, BookingSlot, BookingStatusHistory
+from app.models.booking import (
+    AvailabilityBlock,
+    Booking,
+    BookingCheckinToken,
+    BookingSlot,
+    BookingStatusHistory,
+)
 from app.models.catalog import Amenity, Category, City
 from app.models.identity import CustomerProfile, OwnerProfile, Profile
 from app.models.payment import (
@@ -72,6 +78,7 @@ __all__ = [
     "ReviewResponse",
     "AvailabilityBlock",
     "Booking",
+    "BookingCheckinToken",
     "BookingSlot",
     "BookingStatusHistory",
     "Amenity",

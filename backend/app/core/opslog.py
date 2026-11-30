@@ -14,7 +14,8 @@ STARTED_AT = datetime.now(UTC)
 _CAPACITY = 100
 _events: deque[dict[str, Any]] = deque(maxlen=_CAPACITY)
 _SECRETISH = re.compile(
-    r"(?i)(bearer\s+\S+|secret\S*\s*[=:]\s*\S+|key\S*\s*[=:]\s*\S+|token\S*\s*[=:]\s*\S+)"
+    r"(?i)(bearer\s+\S+|secret\S*\s*[=:]\s*\S+|key\S*\s*[=:]\s*\S+|token\S*\s*[=:]\s*\S+"
+    r"|ZURUV1\.\S+|\b[0-9a-f]{64}\b)"  # QR check-in payloads and bare check-in tokens
 )
 
 

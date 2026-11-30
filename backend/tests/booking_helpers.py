@@ -69,6 +69,7 @@ def seed_world(
         venue, slot_minutes, price,
     )[0]["id"]  # fmt: skip
     return {
+        "db": db,
         "owner": owner,
         "customer": customer,
         "venue": venue,

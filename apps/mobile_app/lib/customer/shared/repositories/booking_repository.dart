@@ -52,6 +52,13 @@ class BookingRepository {
         return Booking.fromJson(res.data!);
       });
 
+  /// QR data for one of my paid bookings. The response carries a secret: callers must keep it in memory
+  /// only (an auto-disposed provider), never persist or log it.
+  Future<CheckinQr> checkinQr(String id) => apiCall(() async {
+        final res = await _dio.get<Map<String, dynamic>>('/bookings/$id/checkin-qr');
+        return CheckinQr.fromJson(res.data!);
+      });
+
   Future<CancellationPreview> cancellationPreview(String id) => apiCall(() async {
         final res = await _dio.get<Map<String, dynamic>>('/bookings/$id/cancellation-preview');
         return CancellationPreview.fromJson(res.data!);

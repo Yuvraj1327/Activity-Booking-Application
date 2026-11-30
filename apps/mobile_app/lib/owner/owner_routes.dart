@@ -4,6 +4,7 @@ import '../core/settings/settings_routes.dart';
 import 'features/analytics/analytics_screen.dart';
 import 'features/bookings/booking_details_screen.dart';
 import 'features/bookings/bookings_screen.dart';
+import 'features/bookings/scan_checkin_screen.dart';
 import 'features/courts/courts_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/earnings/earnings_screen.dart';
@@ -47,6 +48,8 @@ List<RouteBase> ownerRoutes() => [
       GoRoute(path: '/owner/venues/:id/edit', builder: (_, s) => VenueFormScreen(venueId: s.pathParameters['id'])),
       GoRoute(path: '/owner/venues/:id/courts', builder: (_, s) => CourtsScreen(venueId: s.pathParameters['id']!)),
       GoRoute(path: '/owner/venues/:id/slots', builder: (_, s) => ManageSlotsScreen(venueId: s.pathParameters['id']!)),
+      // 'scan' is declared before ':id' so it is never read as a booking id.
+      GoRoute(path: '/owner/bookings/scan', builder: (_, __) => const ScanCheckinScreen()),
       GoRoute(path: '/owner/bookings/:id', builder: (_, s) => BookingDetailsScreen(bookingId: s.pathParameters['id']!)),
       GoRoute(path: '/owner/analytics', builder: (_, __) => const AnalyticsScreen()),
       GoRoute(path: '/owner/reviews', builder: (_, __) => const ReviewsScreen()),

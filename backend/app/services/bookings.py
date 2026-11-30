@@ -537,6 +537,8 @@ class BookingService:
             created_at=b.created_at,
             cancelled_at=b.cancelled_at,
             cancel_reason=b.cancel_reason,
+            checkin_status=b.checkin_status,
+            checked_in_at=b.checked_in_at,
             can_cancel=self._cancel_decision(b, now).can_cancel,
             history=history or [],
         )

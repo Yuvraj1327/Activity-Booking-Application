@@ -15,11 +15,13 @@ from app.schemas.booking import (
     BookingRequest,
     CancellationPreview,
     CancelRequest,
+    CheckinQrOut,
     QuoteOut,
 )
 from app.schemas.catalog import Limit
 from app.services.availability import AvailabilityService
 from app.services.bookings import BookingService
+from app.services.checkin import CheckinService
 from app.services.dispatch import dispatch_in_background
 
 router = APIRouter(tags=["bookings"])
@@ -136,4 +138,19 @@ async def cancel_booking(
 ) -> BookingOut:
     out = await _book(request, session).cancel(user.id, booking_id, body.reason if body else None)
     background.add_task(dispatch_in_background, request.app)
+    return out
+
+
+@router.get(
+    "/bookings/{booking_id}/checkin-qr",
+    response_model=CheckinQrOut,
+    summary="The QR code data for one of my paid bookings (never cached, never logged)",
+)
+async def checkin_qr(
+    booking_id: UUID, request: Request, response: Response, user: CustomerUser, session: DbSession
+) -> CheckinQrOut:
+    out = await CheckinService(session).qr_for_customer(user.id, booking_id)
+    await session.commit()  # persists the token only if an old paid booking had none yet
+    response.headers["Cache-Control"] = "no-store, private"
+    response.headers["Pragma"] = "no-cache"
     return out

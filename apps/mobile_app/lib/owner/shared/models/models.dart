@@ -683,6 +683,8 @@ class OwnerBooking {
     required this.currency,
     required this.totalAmountPaise,
     required this.customerName,
+    this.checkinStatus = 'pending',
+    this.checkedInAt,
     this.history = const [],
   });
   factory OwnerBooking.fromJson(Map<String, dynamic> j) => OwnerBooking(
@@ -699,6 +701,8 @@ class OwnerBooking {
         currency: j['currency'] as String? ?? 'INR',
         totalAmountPaise: (j['total_amount_paise'] as num?)?.toInt() ?? 0,
         customerName: j['customer_name'] as String? ?? '',
+        checkinStatus: j['checkin_status'] as String? ?? 'pending',
+        checkedInAt: j['checked_in_at'] == null ? null : DateTime.parse(j['checked_in_at'] as String),
         history: [for (final e in (j['history'] as List<dynamic>? ?? const [])) BookingEvent.fromJson(e as Map<String, dynamic>)],
       );
   final String id;
@@ -714,8 +718,61 @@ class OwnerBooking {
   final String currency;
   final int totalAmountPaise;
   final String customerName;
+  final String checkinStatus; // pending | checked_in
+  final DateTime? checkedInAt;
   final List<BookingEvent> history;
   String get statusLabel => bookingStatusLabel(status);
+  bool get isCheckedIn => checkinStatus == 'checked_in';
+}
+
+/// What the server returns after a customer's QR code was accepted: the booking that was just checked in.
+class CheckinResult {
+  const CheckinResult({
+    required this.bookingId,
+    required this.code,
+    required this.customerName,
+    required this.venueName,
+    required this.courtName,
+    required this.bookingDate,
+    required this.localStart,
+    required this.localEnd,
+    required this.durationMinutes,
+    required this.currency,
+    required this.totalAmountPaise,
+    required this.paymentStatus,
+    required this.status,
+    required this.checkedInAt,
+  });
+  factory CheckinResult.fromJson(Map<String, dynamic> j) => CheckinResult(
+        bookingId: j['booking_id'] as String,
+        code: j['booking_code'] as String,
+        customerName: j['customer_name'] as String? ?? '',
+        venueName: j['venue_name'] as String,
+        courtName: j['resource_name'] as String,
+        bookingDate: j['booking_date'] as String,
+        localStart: j['local_start'] as String,
+        localEnd: j['local_end'] as String,
+        durationMinutes: (j['duration_minutes'] as num?)?.toInt() ?? 0,
+        currency: j['currency'] as String? ?? 'INR',
+        totalAmountPaise: (j['total_amount_paise'] as num?)?.toInt() ?? 0,
+        paymentStatus: j['payment_status'] as String? ?? 'unpaid',
+        status: j['status'] as String? ?? 'confirmed',
+        checkedInAt: DateTime.parse(j['checked_in_at'] as String),
+      );
+  final String bookingId;
+  final String code;
+  final String customerName;
+  final String venueName;
+  final String courtName;
+  final String bookingDate; // yyyy-MM-dd, venue-local
+  final String localStart;
+  final String localEnd;
+  final int durationMinutes;
+  final String currency;
+  final int totalAmountPaise;
+  final String paymentStatus;
+  final String status;
+  final DateTime checkedInAt;
 }
 
 class OwnerBookingPage {

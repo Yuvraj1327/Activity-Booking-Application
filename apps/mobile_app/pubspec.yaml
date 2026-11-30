@@ -29,6 +29,8 @@ dependencies:
     path: ../../packages/flutter_shared
   google_maps_flutter: ^2.18.1
   web: ^1.1.0
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.5.0
 
 dev_dependencies:
   flutter_test:

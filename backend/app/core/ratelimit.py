@@ -18,6 +18,7 @@ from app.core.errors import error_response
 _RULES: tuple[tuple[str, str, str], ...] = (
     ("POST", "/payments/create-order", "payments"),
     ("POST", "/payments/verify", "payments"),
+    ("POST", "/owners/bookings/check-in", "checkin"),  # scanning: no reason to allow guessing at speed
     ("POST", "/bookings/quote", "booking-quote"),
     ("POST", "/bookings/", "booking-write"),  # cancel
     ("POST", "/bookings", "booking-write"),

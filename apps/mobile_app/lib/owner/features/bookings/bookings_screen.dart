@@ -27,6 +27,13 @@ class BookingsScreen extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Bookings'),
           titleSpacing: Gap.page,
+          actions: [
+            IconButton(
+              tooltip: 'Scan check-in QR',
+              icon: const Icon(Icons.qr_code_scanner_rounded),
+              onPressed: () => context.push('/owner/bookings/scan'),
+            ),
+          ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(56),
             child: Padding(

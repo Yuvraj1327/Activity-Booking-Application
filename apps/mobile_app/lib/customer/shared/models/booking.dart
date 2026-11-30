@@ -201,6 +201,8 @@ class Booking {
     this.expiresAt,
     this.cancelReason,
     this.canCancel = false,
+    this.checkinStatus = 'pending',
+    this.checkedInAt,
     this.history = const [],
   });
 
@@ -222,9 +224,17 @@ class Booking {
   final DateTime? expiresAt;
   final String? cancelReason;
   final bool canCancel;
+  final String checkinStatus; // pending | checked_in (decided by the venue scanning the QR code)
+  final DateTime? checkedInAt;
   final List<StatusEvent> history;
 
   bool get isHold => status == 'pending_payment' || status == 'payment_failed';
+
+  bool get isCheckedIn => checkinStatus == 'checked_in';
+
+  /// A QR code is shown only for a paid, confirmed booking. The server enforces the same rule and
+  /// refuses to hand out a code otherwise (409 CHECKIN_NOT_AVAILABLE).
+  bool get hasCheckinQr => paymentStatus == 'paid' && status == 'confirmed';
 
   /// Customer-facing label. Statuses come from the server; unknown ones are shown as-is.
   String get statusLabel => statusLabelFor(status);
@@ -248,6 +258,8 @@ class Booking {
         expiresAt: j['expires_at'] == null ? null : DateTime.parse(j['expires_at'] as String),
         cancelReason: j['cancel_reason'] as String?,
         canCancel: (j['can_cancel'] as bool?) ?? false,
+        checkinStatus: (j['checkin_status'] as String?) ?? 'pending',
+        checkedInAt: j['checked_in_at'] == null ? null : DateTime.parse(j['checked_in_at'] as String),
         history: ((j['history'] as List<dynamic>?) ?? const [])
             .map((e) => StatusEvent.fromJson(e as Map<String, dynamic>))
             .toList(),
@@ -280,4 +292,36 @@ class CancellationPreview {
         code: (j['code'] as String?) ?? '',
         message: (j['message'] as String?) ?? '',
       );
+}
+
+/// The data behind one booking's check-in QR code. [qrPayload] is a secret: draw it, never store,
+/// log or share it. It is null once the booking is checked in.
+class CheckinQr {
+  const CheckinQr({
+    required this.bookingId,
+    required this.bookingCode,
+    required this.checkinStatus,
+    this.checkedInAt,
+    this.qrPayload,
+  });
+
+  final String bookingId;
+  final String bookingCode;
+  final String checkinStatus;
+  final DateTime? checkedInAt;
+  final String? qrPayload;
+
+  bool get isCheckedIn => checkinStatus == 'checked_in';
+
+  factory CheckinQr.fromJson(Map<String, dynamic> j) => CheckinQr(
+        bookingId: j['booking_id'] as String,
+        bookingCode: j['booking_code'] as String,
+        checkinStatus: (j['checkin_status'] as String?) ?? 'pending',
+        checkedInAt: j['checked_in_at'] == null ? null : DateTime.parse(j['checked_in_at'] as String),
+        qrPayload: j['qr_payload'] as String?,
+      );
+
+  // The default toString would not print fields, but be explicit: the payload must never be logged.
+  @override
+  String toString() => 'CheckinQr($bookingId, $checkinStatus)';
 }

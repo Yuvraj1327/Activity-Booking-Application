@@ -6,12 +6,13 @@ from fastapi import APIRouter, Query, Request, Response, status
 
 from app.api.deps import DbSession, OwnerUser
 from app.core.errors import ValidationFailedError
-from app.schemas.booking import OwnerBookingOut, OwnerBookingPage
+from app.schemas.booking import CheckinResultOut, CheckinVerifyRequest, OwnerBookingOut, OwnerBookingPage
 from app.schemas.catalog import Limit
 from app.schemas.owner import AnalyticsOut, DashboardOut, NotificationPage
 from app.schemas.payment import OwnerEarningsOut, OwnerPaymentPage
 from app.schemas.review import OwnerReviewOut, OwnerReviewPage, ReplyCreate
 from app.services.bookings import BookingService
+from app.services.checkin import CheckinService
 from app.services.commission import CommissionService
 from app.services.owner_business import OwnerBusinessService
 from app.services.payments import PaymentService
@@ -63,6 +64,19 @@ async def bookings(
 ) -> OwnerBookingPage:
     svc = BookingService(session, request.app.state.settings)
     return await svc.list_owner(user.id, bucket, venue_id, limit, offset)
+
+
+@router.post(
+    "/bookings/check-in",
+    response_model=CheckinResultOut,
+    summary="Check a customer in by their scanned booking QR code (works once per booking)",
+)
+async def check_in_booking(
+    body: CheckinVerifyRequest, request: Request, user: OwnerUser, session: DbSession
+) -> CheckinResultOut:
+    out = await CheckinService(session).verify_qr(user.id, body.qr_payload)
+    await session.commit()
+    return out
 
 
 @router.get("/bookings/{booking_id}", response_model=OwnerBookingOut, summary="Booking details")

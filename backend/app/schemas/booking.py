@@ -99,6 +99,9 @@ class StatusEvent(BaseModel):
     created_at: datetime
 
 
+CheckinStatus = Literal["pending", "checked_in"]
+
+
 class BookingOut(BaseModel):
     id: UUID
     booking_code: str
@@ -123,6 +126,8 @@ class BookingOut(BaseModel):
     created_at: datetime
     cancelled_at: datetime | None
     cancel_reason: str | None
+    checkin_status: CheckinStatus = "pending"
+    checked_in_at: datetime | None = None
     can_cancel: bool = False
     history: list[StatusEvent] = []
 
@@ -156,6 +161,49 @@ class AdminBookingPage(BaseModel):
     limit: int
     offset: int
     has_more: bool
+
+
+class CheckinQrOut(BaseModel):
+    """What the customer's app needs to draw the QR code for one paid booking."""
+
+    booking_id: UUID
+    booking_code: str
+    venue_name: str
+    resource_name: str
+    starts_at: datetime
+    ends_at: datetime
+    checkin_status: CheckinStatus
+    checked_in_at: datetime | None = None
+    # None once the booking is checked in (a used code is useless). repr=False keeps it out of debug output.
+    qr_payload: str | None = Field(default=None, repr=False)
+
+
+class CheckinVerifyRequest(StrictModel):
+    # The exact text the scanner read from the customer's QR code. A secret: never logged or echoed.
+    qr_payload: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class CheckinResultOut(BaseModel):
+    booking_id: UUID
+    booking_code: str
+    status: str
+    payment_status: str
+    venue_id: UUID
+    venue_name: str
+    resource_name: str
+    customer_name: str
+    booking_date: date
+    starts_at: datetime
+    ends_at: datetime
+    local_start: str
+    local_end: str
+    timezone: str
+    duration_minutes: int
+    currency: str
+    total_amount_paise: int
+    checkin_status: CheckinStatus
+    checked_in_at: datetime
+    checked_in_by: UUID
 
 
 class CancellationPreview(BaseModel):
