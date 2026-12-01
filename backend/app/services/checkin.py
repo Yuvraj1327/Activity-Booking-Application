@@ -1,5 +1,8 @@
 """QR check-in: issue one secret token per paid booking and let the venue owner use it exactly once.
 
+The owner can also check a customer in by hand (`check_in_booking`, used by the search screen); that path
+shares `_claim` and `refusal_for` with the QR scan, so both obey exactly the same rules.
+
 The guarantees, from strongest to weakest:
 
 * The database refuses to change `checkin_status`/`checked_in_at`/`checked_in_by` once a booking is
@@ -15,6 +18,7 @@ The guarantees, from strongest to weakest:
 """
 
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -98,32 +102,54 @@ class CheckinService:
         token_booking = (
             select(BookingCheckinToken.booking_id).where(BookingCheckinToken.token == token).scalar_subquery()
         )
-        conditions = [
-            Booking.id == token_booking,
-            Booking.checkin_status == ck.PENDING,
-            Booking.payment_status == "paid",
-            Booking.status.in_(ck.ELIGIBLE_BOOKING_STATUSES),
-            Booking.venue_id.in_(select(Venue.id).where(Venue.owner_id == owner_id)),
-            Booking.starts_at <= now + ck.CHECKIN_OPENS_BEFORE_START,  # not before the window opens
-            Booking.ends_at >= now,  # not after the slot has ended
-        ]
+        extra = [Booking.id == token_booking]
         if booking_id is not None:
-            conditions.append(Booking.id == booking_id)
-        won = await self.s.scalar(
+            extra.append(Booking.id == booking_id)
+        won = await self._claim(owner_id, extra, now)
+        if won is None:
+            await self._explain_token_refusal(owner_id, token, booking_id, now)  # always raises
+            raise AssertionError("unreachable")
+        return await self._finish(owner_id, won, method="qr")
+
+    async def check_in_booking(
+        self, owner_id: UUID, booking_id: UUID, *, now: datetime | None = None
+    ) -> CheckinResultOut:
+        """Manual check-in: the owner confirms a customer in person, without scanning their QR code.
+
+        Exactly the same rules and the same single conditional UPDATE as a scan (paid, confirmed, the
+        owner's own venue, inside the time window, once only); only the proof of presence differs.
+        """
+        now = now or utcnow()
+        won = await self._claim(owner_id, [Booking.id == booking_id], now)
+        if won is None:
+            await self._explain_manual_refusal(owner_id, booking_id, now)  # always raises
+            raise AssertionError("unreachable")
+        return await self._finish(owner_id, won, method="manual")
+
+    async def _claim(self, owner_id: UUID, extra: list[Any], now: datetime) -> UUID | None:
+        """The one place that decides who may be checked in. Returns the booking id, or None if refused."""
+        return await self.s.scalar(
             update(Booking)
-            .where(*conditions)
+            .where(
+                *extra,
+                Booking.checkin_status == ck.PENDING,
+                Booking.payment_status == "paid",
+                Booking.status.in_(ck.ELIGIBLE_BOOKING_STATUSES),
+                Booking.venue_id.in_(select(Venue.id).where(Venue.owner_id == owner_id)),
+                Booking.starts_at <= now + ck.CHECKIN_OPENS_BEFORE_START,  # not before the window opens
+                Booking.ends_at >= now,  # not after the slot has ended
+            )
             .values(checkin_status=ck.CHECKED_IN, checked_in_at=now, checked_in_by=owner_id)
             .returning(Booking.id)
             .execution_options(synchronize_session=False)
         )
-        if won is None:
-            await self._explain_refusal(owner_id, token, booking_id, now)  # always raises
-            raise AssertionError("unreachable")
+
+    async def _finish(self, owner_id: UUID, booking_id: UUID, *, method: str) -> CheckinResultOut:
         row = (
             await self.s.execute(
                 select(Booking, Profile.full_name)
                 .join(Profile, Profile.id == Booking.customer_id)
-                .where(Booking.id == won)
+                .where(Booking.id == booking_id)
                 .execution_options(populate_existing=True)
             )
         ).one()
@@ -136,7 +162,7 @@ class CheckinService:
                 action="booking.checked_in",
                 entity_type="booking",
                 entity_id=str(b.id),
-                metadata_={"booking_code": b.booking_code, "venue_id": str(b.venue_id)},
+                metadata_={"booking_code": b.booking_code, "venue_id": str(b.venue_id), "method": method},
             )
         )
         tz = ZoneInfo(b.timezone)
@@ -167,7 +193,7 @@ class CheckinService:
     def _invalid() -> NotFoundError:
         return NotFoundError("This QR code is not a valid check-in code.", code="CHECKIN_TOKEN_INVALID")
 
-    async def _explain_refusal(
+    async def _explain_token_refusal(
         self, owner_id: UUID, token: str, booking_id: UUID | None, now: datetime
     ) -> None:
         row = (
@@ -181,9 +207,26 @@ class CheckinService:
         # unknown token, a code whose booking id does not match, or another owner's booking: all look the same
         if row is None or row[1] != owner_id or (booking_id is not None and row[0].id != booking_id):
             raise self._invalid()
-        b: Booking = row[0]
+        raise self.refusal_for(row[0], now) or ConflictError("This booking cannot be checked in.")
+
+    async def _explain_manual_refusal(self, owner_id: UUID, booking_id: UUID, now: datetime) -> None:
+        row = (
+            await self.s.execute(
+                select(Booking, Venue.owner_id)
+                .join(Venue, Venue.id == Booking.venue_id)
+                .where(Booking.id == booking_id)
+            )
+        ).first()
+        if row is None or row[1] != owner_id:  # someone else's booking looks exactly like a missing one
+            raise NotFoundError("Booking not found.", code="BOOKING_NOT_FOUND")
+        raise self.refusal_for(row[0], now) or ConflictError("This booking cannot be checked in.")
+
+    @staticmethod
+    def refusal_for(b: Booking, now: datetime) -> ConflictError | None:
+        """Why this booking cannot be checked in right now, or None when it can. The single rulebook for the
+        QR scan, the manual button and the search results, in the order the owner should hear about it."""
         if b.checkin_status == ck.CHECKED_IN:
-            raise ConflictError(
+            return ConflictError(
                 "This booking has already been checked in.",
                 code="ALREADY_CHECKED_IN",
                 details={
@@ -192,13 +235,13 @@ class CheckinService:
                 },
             )
         if b.payment_status != "paid":
-            raise ConflictError(
+            return ConflictError(
                 "This booking is not paid, so it cannot be checked in.",
                 code="CHECKIN_UNPAID",
                 details={"booking_code": b.booking_code},
             )
         if b.status not in ck.ELIGIBLE_BOOKING_STATUSES:
-            raise ConflictError(
+            return ConflictError(
                 "This booking is cancelled or no longer active, so it cannot be checked in.",
                 code="CHECKIN_NOT_ELIGIBLE",
                 details={"booking_code": b.booking_code},
@@ -214,18 +257,21 @@ class CheckinService:
             "ends_at": b.ends_at.isoformat(),
         }
         if now < opens_at:
-            raise ConflictError(
-                f"Too early to check in. Check-in opens at {self._local(opens_at, tz)}, "
+            return ConflictError(
+                f"Too early to check in. Check-in opens at {CheckinService._local(opens_at, tz)}, "
                 f"{int(ck.CHECKIN_OPENS_BEFORE_START.total_seconds() // 60)} minutes before the "
                 f"{b.starts_at.astimezone(tz):%H:%M} start.",
                 code="CHECKIN_TOO_EARLY",
                 details=details,
             )
-        raise ConflictError(
-            f"The slot ended at {self._local(closes_at, tz)}, so this booking can no longer be checked in.",
-            code="CHECKIN_WINDOW_CLOSED",
-            details=details,
-        )
+        if now > closes_at:
+            return ConflictError(
+                f"The slot ended at {CheckinService._local(closes_at, tz)}, so this booking can no longer be "
+                "checked in.",
+                code="CHECKIN_WINDOW_CLOSED",
+                details=details,
+            )
+        return None
 
     @staticmethod
     def _local(instant: datetime, tz: ZoneInfo) -> str:

@@ -419,6 +419,25 @@ def test_write_contract_fixture_for_the_flutter_apps(clean_db):
         fixture["error_window_closed"] = err(
             _scan(env, w["owner_h"], f"ZURUV1.{late['id']}.{_token(db, late['id'])}")
         )
+        # manual search + "Mark as Checked In" (a different booking, same owner)
+        manual, _, _ = paid_booking(env, w, hour=19)
+        sql(db, "UPDATE public.profiles SET phone='+919812300001' WHERE id=$1", w["customer"])
+        hit = env.api.get(
+            f"{API}/owners/bookings/search", params={"q": manual["booking_code"]}, headers=w["owner_h"]
+        )
+        assert hit.status_code == 200 and "9812300001" not in hit.text
+        fixture["search_ready"] = scrub(hit.json())
+        done = env.api.post(f"{API}/owners/bookings/{manual['id']}/check-in", headers=w["owner_h"])
+        assert done.status_code == 200
+        fixture["manual_success"] = scrub(done.json())
+        fixture["manual_error_already_checked_in"] = err(
+            env.api.post(f"{API}/owners/bookings/{manual['id']}/check-in", headers=w["owner_h"])
+        )
+        fixture["search_checked_in"] = scrub(
+            env.api.get(
+                f"{API}/owners/bookings/search", params={"q": manual["booking_code"]}, headers=w["owner_h"]
+            ).json()
+        )
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(json.dumps(fixture, indent=2, sort_keys=True) + "\n")
     assert real not in Path(out).read_text()

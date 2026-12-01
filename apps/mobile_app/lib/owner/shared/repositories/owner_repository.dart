@@ -144,6 +144,22 @@ class OwnerRepository {
       });
 
   // ---- courts and blocked periods
+  /// Finds bookings at the owner's venues by reference, customer name or customer phone. The server decides
+  /// (per booking) whether a check-in is possible right now: see [OwnerBooking.canCheckIn].
+  Future<OwnerBookingPage> searchBookings(String query, {int offset = 0, int limit = 20}) => apiCall(() async {
+        final res = await _dio.get<Map<String, dynamic>>(
+          '/owners/bookings/search',
+          queryParameters: {'q': query, 'limit': limit, 'offset': offset},
+        );
+        return OwnerBookingPage.fromJson(res.data!);
+      });
+
+  /// Marks one booking as checked in by hand ("Mark as Checked In"). Same server rules as a QR scan.
+  Future<CheckinResult> checkInBooking(String bookingId) => apiCall(() async {
+        final res = await _dio.post<Map<String, dynamic>>('/owners/bookings/$bookingId/check-in');
+        return CheckinResult.fromJson(res.data!);
+      });
+
   /// Sends a scanned customer QR code to the server, which does ALL the checking (valid code, this
   /// owner's venue, paid, not already checked in). [qrPayload] is a secret: never log or store it.
   Future<CheckinResult> checkIn(String qrPayload) => apiCall(() async {

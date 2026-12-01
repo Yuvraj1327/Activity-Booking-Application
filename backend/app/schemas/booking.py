@@ -151,6 +151,23 @@ class OwnerBookingPage(BaseModel):
     available: Literal[True] = True
 
 
+class OwnerBookingSearchItem(OwnerBookingOut):
+    """A search hit: the owner view of a booking, plus whether the customer can be checked in right now.
+
+    The customer's phone number is searchable but never returned (N9: contact details stay private)."""
+
+    can_check_in: bool
+    checkin_block_code: str | None = None  # why not, e.g. ALREADY_CHECKED_IN, CHECKIN_TOO_EARLY
+    checkin_block_message: str | None = None
+
+
+class OwnerBookingSearchPage(BaseModel):
+    items: list[OwnerBookingSearchItem]
+    limit: int
+    offset: int
+    has_more: bool
+
+
 class AdminBookingOut(OwnerBookingOut):
     customer_id: UUID
     owner_id: UUID

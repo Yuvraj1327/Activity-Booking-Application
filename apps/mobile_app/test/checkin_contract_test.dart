@@ -4,6 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart' show TextField;
 import 'package:flutter_shared/flutter_shared.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuruv/customer/features/bookings/bookings_screen.dart' show StatusChip;
@@ -42,6 +43,22 @@ class _RecordedCustomerRepo extends customer.FakeBookingRepository {
 /// Owner repository whose check-in answers come from the recorded server responses, in order.
 class _RecordedOwnerRepo extends owner.FakeOwnerRepository {
   final List<Object> answers = [];
+  final List<Map<String, dynamic>> searchPages = []; // recorded search responses, in order
+  final List<Object> manualAnswers = []; // recorded manual check-in answers, in order
+
+  @override
+  Future<OwnerBookingPage> searchBookings(String query, {int offset = 0, int limit = 20}) async {
+    searches.add(query);
+    return OwnerBookingPage.fromJson(searchPages.length > 1 ? searchPages.removeAt(0) : searchPages.first);
+  }
+
+  @override
+  Future<CheckinResult> checkInBooking(String bookingId) async {
+    manualCheckIns.add(bookingId);
+    final next = manualAnswers.removeAt(0);
+    if (next is CheckinResult) return next;
+    throw next;
+  }
 
   @override
   Future<CheckinResult> checkIn(String qrPayload) async {
@@ -153,5 +170,48 @@ void main() {
     expect(find.text('${scanned['local_start']} – ${scanned['local_end']}'), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
     expect(repo.scans.length, 7);
+  });
+
+  testWidgets('Owner app: search and "Mark as Checked In" against the real server responses', (tester) async {
+    final ready = f['search_ready'] as Map<String, dynamic>;
+    final item = (ready['items'] as List).first as Map<String, dynamic>;
+    final hit = OwnerBooking.fromJson(item);
+    expect(hit.canCheckIn, isTrue);
+    expect(item.containsKey('phone'), isFalse); // the server never returns the phone number
+
+    final repo = _RecordedOwnerRepo()
+      ..searchPages.addAll([ready, f['search_checked_in'] as Map<String, dynamic>])
+      ..manualAnswers.addAll([CheckinResult.fromJson(f['manual_success'] as Map<String, dynamic>), _apiError(f['manual_error_already_checked_in'] as Map<String, dynamic>)]);
+    final env = owner.TestEnv(repo: repo);
+    await env.pump(tester);
+    await tester.tap(owner.inNavBar('Bookings'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), hit.code);
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pumpAndSettle();
+
+    // what the server sent is what is shown
+    expect(find.text(hit.customerName), findsOneWidget);
+    expect(find.text('Booking ${hit.code}'), findsOneWidget);
+    expect(find.text(hit.venueName), findsOneWidget);
+    expect(find.text('Paid'), findsOneWidget);
+    expect(find.text('Mark as Checked In'), findsOneWidget);
+
+    await tester.tap(find.text('Mark as Checked In'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Check in'));
+    await tester.pumpAndSettle();
+    expect(repo.manualCheckIns, [hit.id]);
+    // the reloaded search is the server's "checked in" answer: a time, and no button
+    expect(find.textContaining('Checked in at'), findsWidgets);
+    expect(find.text('Mark as Checked In'), findsNothing);
+    final done = OwnerBooking.fromJson(((f['search_checked_in'] as Map<String, dynamic>)['items'] as List).first as Map<String, dynamic>);
+    expect(done.isCheckedIn, isTrue);
+    expect(done.canCheckIn, isFalse);
+    expect(done.checkinBlockMessage, contains('already been checked in'));
+
+    // the real "already checked in" refusal, as the owner would meet it if they pressed again
+    final again = _apiError(f['manual_error_already_checked_in'] as Map<String, dynamic>);
+    expect(again.code, 'ALREADY_CHECKED_IN');
   });
 }

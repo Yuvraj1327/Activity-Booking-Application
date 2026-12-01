@@ -6,7 +6,13 @@ from fastapi import APIRouter, Query, Request, Response, status
 
 from app.api.deps import DbSession, OwnerUser
 from app.core.errors import ValidationFailedError
-from app.schemas.booking import CheckinResultOut, CheckinVerifyRequest, OwnerBookingOut, OwnerBookingPage
+from app.schemas.booking import (
+    CheckinResultOut,
+    CheckinVerifyRequest,
+    OwnerBookingOut,
+    OwnerBookingPage,
+    OwnerBookingSearchPage,
+)
 from app.schemas.catalog import Limit
 from app.schemas.owner import AnalyticsOut, DashboardOut, NotificationPage
 from app.schemas.payment import OwnerEarningsOut, OwnerPaymentPage
@@ -66,6 +72,23 @@ async def bookings(
     return await svc.list_owner(user.id, bucket, venue_id, limit, offset)
 
 
+@router.get(
+    "/bookings/search",
+    response_model=OwnerBookingSearchPage,
+    summary="Find a booking by reference, customer name or customer phone (with check-in eligibility)",
+)
+async def search_bookings(
+    request: Request,
+    user: OwnerUser,
+    session: DbSession,
+    q: Annotated[str, Query(min_length=3, max_length=60)],
+    limit: Limit = 20,
+    offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
+) -> OwnerBookingSearchPage:
+    svc = BookingService(session, request.app.state.settings)
+    return await svc.search_owner(user.id, q, limit, offset)
+
+
 @router.post(
     "/bookings/check-in",
     response_model=CheckinResultOut,
@@ -75,6 +98,19 @@ async def check_in_booking(
     body: CheckinVerifyRequest, request: Request, user: OwnerUser, session: DbSession
 ) -> CheckinResultOut:
     out = await CheckinService(session).verify_qr(user.id, body.qr_payload)
+    await session.commit()
+    return out
+
+
+@router.post(
+    "/bookings/{booking_id}/check-in",
+    response_model=CheckinResultOut,
+    summary="Mark one of my venue's bookings as checked in by hand (same rules as a QR scan; works once)",
+)
+async def check_in_booking_manually(
+    booking_id: UUID, request: Request, user: OwnerUser, session: DbSession
+) -> CheckinResultOut:
+    out = await CheckinService(session).check_in_booking(user.id, booking_id)
     await session.commit()
     return out
 

@@ -274,15 +274,77 @@ class FakeOwnerRepository implements OwnerRepository {
     if (result == null) {
       throw const ApiException(statusCode: 404, code: 'CHECKIN_TOKEN_INVALID', message: 'This QR code is not a valid check-in code.');
     }
-    if (!checkedIn.add(result.bookingId)) {
-      throw ApiException(
+    if (!checkedIn.add(result.bookingId)) throw _alreadyCheckedIn(result.bookingId, result.code, result.checkedInAt);
+    _markCheckedIn(result.bookingId, result.checkedInAt);
+    return result;
+  }
+
+  // ---- manual search + "Mark as Checked In" (same once-only state as the QR scan above)
+  final Map<String, String> phones = {}; // booking id -> customer phone (searchable, never returned)
+  final List<String> searches = [];
+  final List<String> manualCheckIns = [];
+  Object? searchError;
+  Object? manualError; // thrown once, then cleared
+  Completer<void>? manualGate;
+  final DateTime manualAt = DateTime.utc(2030, 1, 7, 3, 40);
+
+  ApiException _alreadyCheckedIn(String id, String code, DateTime at) => ApiException(
         statusCode: 409,
         code: 'ALREADY_CHECKED_IN',
         message: 'This booking has already been checked in.',
-        details: {'booking_code': result.code, 'checked_in_at': result.checkedInAt.toIso8601String()},
+        details: {'booking_code': code, 'checked_in_at': at.toIso8601String()},
       );
+
+  void _markCheckedIn(String id, DateTime at) {
+    final i = bookingList.indexWhere((b) => b.id == id);
+    if (i < 0) return;
+    final b = bookingList[i];
+    bookingList[i] = bookingOf(b.id, status: b.status, customer: b.customerName, code: b.code, paymentStatus: b.paymentStatus, checkinStatus: 'checked_in', checkedInAt: at);
+  }
+
+  @override
+  Future<OwnerBookingPage> searchBookings(String query, {int offset = 0, int limit = 20}) async {
+    searches.add(query);
+    if (searchError != null) throw searchError!;
+    final q = query.trim().toLowerCase();
+    final digits = q.replaceAll(RegExp(r'\D'), '');
+    final hits = bookingList.where((b) {
+      final phone = (phones[b.id] ?? '').replaceAll(RegExp(r'\D'), '');
+      return b.code.toLowerCase().contains(q) || b.customerName.toLowerCase().contains(q) || b.id == query || (digits.length >= 4 && phone.contains(digits));
+    }).toList();
+    return OwnerBookingPage(items: hits, hasMore: false);
+  }
+
+  @override
+  Future<CheckinResult> checkInBooking(String bookingId) async {
+    manualCheckIns.add(bookingId);
+    if (manualGate != null) await manualGate!.future;
+    if (manualError != null) {
+      final e = manualError!;
+      manualError = null;
+      throw e;
     }
-    return result;
+    final found = bookingList.where((b) => b.id == bookingId);
+    if (found.isEmpty) throw const ApiException(statusCode: 404, code: 'BOOKING_NOT_FOUND', message: 'Booking not found.');
+    final b = found.first;
+    if (!checkedIn.add(b.id)) throw _alreadyCheckedIn(b.id, b.code, b.checkedInAt ?? manualAt);
+    _markCheckedIn(b.id, manualAt);
+    return CheckinResult(
+      bookingId: b.id,
+      code: b.code,
+      customerName: b.customerName,
+      venueName: b.venueName,
+      courtName: b.courtName,
+      bookingDate: b.bookingDate,
+      localStart: b.localStart,
+      localEnd: b.localEnd,
+      durationMinutes: b.durationMinutes,
+      currency: b.currency,
+      totalAmountPaise: b.totalAmountPaise,
+      paymentStatus: b.paymentStatus,
+      status: b.status,
+      checkedInAt: manualAt,
+    );
   }
 
   @override
@@ -567,6 +629,8 @@ OwnerBooking bookingOf(
   String paymentStatus = 'unpaid',
   String checkinStatus = 'pending',
   DateTime? checkedInAt,
+  bool canCheckIn = false,
+  String? checkinBlockMessage,
 }) =>
     OwnerBooking(
       id: id,
@@ -584,6 +648,8 @@ OwnerBooking bookingOf(
       customerName: customer,
       checkinStatus: checkinStatus,
       checkedInAt: checkedInAt,
+      canCheckIn: canCheckIn,
+      checkinBlockMessage: checkinBlockMessage,
       history: [BookingEvent(toStatus: status, actorRole: 'customer', createdAt: DateTime(2030, 1, 1))],
     );
 

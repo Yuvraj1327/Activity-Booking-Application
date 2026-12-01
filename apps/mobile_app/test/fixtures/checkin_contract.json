@@ -1,37 +1,37 @@
 {
   "customer_booking_checked_in": {
     "base_amount_paise": 50000,
-    "booking_code": "ZUR-NZ7NMDDP",
-    "booking_date": "2026-12-03",
+    "booking_code": "ZUR-AUHZVUW3",
+    "booking_date": "2026-12-04",
     "can_cancel": false,
     "cancel_reason": null,
     "cancelled_at": null,
-    "checked_in_at": "2026-11-30T13:42:27.899415Z",
+    "checked_in_at": "2026-12-01T17:51:37.709164Z",
     "checkin_status": "checked_in",
-    "created_at": "2026-11-30T13:42:27.767235Z",
+    "created_at": "2026-12-01T17:51:37.563538Z",
     "currency": "INR",
     "duration_minutes": 60,
-    "ends_at": "2026-11-30T14:32:27.870747Z",
+    "ends_at": "2026-12-01T18:41:37.678013Z",
     "expires_at": null,
     "history": [
       {
         "actor_role": "customer",
-        "created_at": "2026-11-30T13:42:27.767235Z",
+        "created_at": "2026-12-01T17:51:37.563538Z",
         "from_status": null,
         "reason": null,
         "to_status": "pending_payment"
       },
       {
         "actor_role": "system",
-        "created_at": "2026-11-30T13:42:27.839355Z",
+        "created_at": "2026-12-01T17:51:37.642321Z",
         "from_status": "pending_payment",
         "reason": "Payment verified.",
         "to_status": "confirmed"
       }
     ],
-    "id": "bd844c94-8c4c-4241-8f00-11bc56ad832a",
-    "local_end": "20:02",
-    "local_start": "19:02",
+    "id": "8438a3ec-d85b-41b6-9ba7-6f8bbb5cb896",
+    "local_end": "00:11",
+    "local_start": "23:11",
     "payment_status": "paid",
     "price": {
       "base_amount_paise": 50000,
@@ -48,48 +48,48 @@
       "total_amount_paise": 50000,
       "version": 2
     },
-    "resource_id": "10433554-63bf-4b6e-8d8b-b4651a8885f9",
+    "resource_id": "736130db-8ec8-4781-b14c-edf8a06cfbca",
     "resource_name": "Court 1",
-    "starts_at": "2026-11-30T13:32:27.870747Z",
+    "starts_at": "2026-12-01T17:41:37.678013Z",
     "status": "confirmed",
     "timezone": "Asia/Kolkata",
     "total_amount_paise": 50000,
-    "venue_id": "fb0234d6-7368-44d1-b094-2ebf02483c8c",
+    "venue_id": "aee439d3-b02f-4981-987c-e902c54cf462",
     "venue_name": "Ace Arena"
   },
   "customer_booking_pending": {
     "base_amount_paise": 50000,
-    "booking_code": "ZUR-NZ7NMDDP",
-    "booking_date": "2026-12-03",
+    "booking_code": "ZUR-AUHZVUW3",
+    "booking_date": "2026-12-04",
     "can_cancel": false,
     "cancel_reason": null,
     "cancelled_at": null,
     "checked_in_at": null,
     "checkin_status": "pending",
-    "created_at": "2026-11-30T13:42:27.767235Z",
+    "created_at": "2026-12-01T17:51:37.563538Z",
     "currency": "INR",
     "duration_minutes": 60,
-    "ends_at": "2026-11-30T14:32:27.870747Z",
+    "ends_at": "2026-12-01T18:41:37.678013Z",
     "expires_at": null,
     "history": [
       {
         "actor_role": "customer",
-        "created_at": "2026-11-30T13:42:27.767235Z",
+        "created_at": "2026-12-01T17:51:37.563538Z",
         "from_status": null,
         "reason": null,
         "to_status": "pending_payment"
       },
       {
         "actor_role": "system",
-        "created_at": "2026-11-30T13:42:27.839355Z",
+        "created_at": "2026-12-01T17:51:37.642321Z",
         "from_status": "pending_payment",
         "reason": "Payment verified.",
         "to_status": "confirmed"
       }
     ],
-    "id": "bd844c94-8c4c-4241-8f00-11bc56ad832a",
-    "local_end": "20:02",
-    "local_start": "19:02",
+    "id": "8438a3ec-d85b-41b6-9ba7-6f8bbb5cb896",
+    "local_end": "00:11",
+    "local_start": "23:11",
     "payment_status": "paid",
     "price": {
       "base_amount_paise": 50000,
@@ -106,46 +106,46 @@
       "total_amount_paise": 50000,
       "version": 2
     },
-    "resource_id": "10433554-63bf-4b6e-8d8b-b4651a8885f9",
+    "resource_id": "736130db-8ec8-4781-b14c-edf8a06cfbca",
     "resource_name": "Court 1",
-    "starts_at": "2026-11-30T13:32:27.870747Z",
+    "starts_at": "2026-12-01T17:41:37.678013Z",
     "status": "confirmed",
     "timezone": "Asia/Kolkata",
     "total_amount_paise": 50000,
-    "venue_id": "fb0234d6-7368-44d1-b094-2ebf02483c8c",
+    "venue_id": "aee439d3-b02f-4981-987c-e902c54cf462",
     "venue_name": "Ace Arena"
   },
   "customer_qr": {
-    "booking_code": "ZUR-NZ7NMDDP",
-    "booking_id": "bd844c94-8c4c-4241-8f00-11bc56ad832a",
+    "booking_code": "ZUR-AUHZVUW3",
+    "booking_id": "8438a3ec-d85b-41b6-9ba7-6f8bbb5cb896",
     "checked_in_at": null,
     "checkin_status": "pending",
-    "ends_at": "2026-11-30T14:32:27.870747Z",
-    "qr_payload": "ZURUV1.bd844c94-8c4c-4241-8f00-11bc56ad832a.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "ends_at": "2026-12-01T18:41:37.678013Z",
+    "qr_payload": "ZURUV1.8438a3ec-d85b-41b6-9ba7-6f8bbb5cb896.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     "resource_name": "Court 1",
-    "starts_at": "2026-11-30T13:32:27.870747Z",
+    "starts_at": "2026-12-01T17:41:37.678013Z",
     "venue_name": "Ace Arena"
   },
   "customer_qr_after_checkin": {
-    "booking_code": "ZUR-NZ7NMDDP",
-    "booking_id": "bd844c94-8c4c-4241-8f00-11bc56ad832a",
-    "checked_in_at": "2026-11-30T13:42:27.899415Z",
+    "booking_code": "ZUR-AUHZVUW3",
+    "booking_id": "8438a3ec-d85b-41b6-9ba7-6f8bbb5cb896",
+    "checked_in_at": "2026-12-01T17:51:37.709164Z",
     "checkin_status": "checked_in",
-    "ends_at": "2026-11-30T14:32:27.870747Z",
+    "ends_at": "2026-12-01T18:41:37.678013Z",
     "qr_payload": null,
     "resource_name": "Court 1",
-    "starts_at": "2026-11-30T13:32:27.870747Z",
+    "starts_at": "2026-12-01T17:41:37.678013Z",
     "venue_name": "Ace Arena"
   },
   "error_already_checked_in": {
     "body": {
       "code": "ALREADY_CHECKED_IN",
       "details": {
-        "booking_code": "ZUR-NZ7NMDDP",
-        "checked_in_at": "2026-11-30T13:42:27.899415+00:00"
+        "booking_code": "ZUR-AUHZVUW3",
+        "checked_in_at": "2026-12-01T17:51:37.709164+00:00"
       },
       "message": "This booking has already been checked in.",
-      "request_id": "ee318304705b4c189a83a80645b97498"
+      "request_id": "95bc719b130c4c9ca849d0e6804b289a"
     },
     "status": 409
   },
@@ -154,7 +154,7 @@
       "code": "CHECKIN_TOKEN_INVALID",
       "details": null,
       "message": "This QR code is not a valid check-in code.",
-      "request_id": "b906a44af99a4016b41dfd2ae18530c0"
+      "request_id": "c8c40d87195e490db8c9957103d54210"
     },
     "status": 404
   },
@@ -162,10 +162,10 @@
     "body": {
       "code": "CHECKIN_NOT_ELIGIBLE",
       "details": {
-        "booking_code": "ZUR-65CACX9H"
+        "booking_code": "ZUR-385S4TCU"
       },
       "message": "This booking is cancelled or no longer active, so it cannot be checked in.",
-      "request_id": "2b3ea7f8f8c54f0bb3551126e2018e95"
+      "request_id": "c8b6e287aace46708d5e7583b6541995"
     },
     "status": 409
   },
@@ -173,14 +173,14 @@
     "body": {
       "code": "CHECKIN_TOO_EARLY",
       "details": {
-        "booking_code": "ZUR-B5K4ETUU",
-        "ends_at": "2026-11-30T17:42:28.096376+00:00",
-        "opens_at": "2026-11-30T16:12:28.096376+00:00",
-        "starts_at": "2026-11-30T16:42:28.096376+00:00",
+        "booking_code": "ZUR-KDAESZVX",
+        "ends_at": "2026-12-01T21:51:37.948262+00:00",
+        "opens_at": "2026-12-01T20:21:37.948262+00:00",
+        "starts_at": "2026-12-01T20:51:37.948262+00:00",
         "timezone": "Asia/Kolkata"
       },
-      "message": "Too early to check in. Check-in opens at 21:42 on 30 Nov 2026, 30 minutes before the 22:12 start.",
-      "request_id": "e15ee4dc518a4daf9f5f74d6fe5cd3fc"
+      "message": "Too early to check in. Check-in opens at 01:51 on 02 Dec 2026, 30 minutes before the 02:21 start.",
+      "request_id": "09d45ea88f5f4c0bac7c6c943076fd3f"
     },
     "status": 409
   },
@@ -188,10 +188,10 @@
     "body": {
       "code": "CHECKIN_UNPAID",
       "details": {
-        "booking_code": "ZUR-CMRSEW79"
+        "booking_code": "ZUR-WAAXKN25"
       },
       "message": "This booking is not paid, so it cannot be checked in.",
-      "request_id": "e19e35afb4af47668622ac0fd54655e7"
+      "request_id": "a6d39e5e013b445b91ccc40214f92281"
     },
     "status": 409
   },
@@ -199,51 +199,85 @@
     "body": {
       "code": "CHECKIN_WINDOW_CLOSED",
       "details": {
-        "booking_code": "ZUR-REM4ZJNJ",
-        "ends_at": "2026-11-30T11:42:28.155231+00:00",
-        "opens_at": "2026-11-30T10:12:28.155231+00:00",
-        "starts_at": "2026-11-30T10:42:28.155231+00:00",
+        "booking_code": "ZUR-GWC2PJ5Z",
+        "ends_at": "2026-12-01T15:51:38.029760+00:00",
+        "opens_at": "2026-12-01T14:21:38.029760+00:00",
+        "starts_at": "2026-12-01T14:51:38.029760+00:00",
         "timezone": "Asia/Kolkata"
       },
-      "message": "The slot ended at 17:12 on 30 Nov 2026, so this booking can no longer be checked in.",
-      "request_id": "8aad26a1366d4314a6b222a4833b06c0"
+      "message": "The slot ended at 21:21 on 01 Dec 2026, so this booking can no longer be checked in.",
+      "request_id": "9ae763914e9349778ca0f3d3718d779c"
     },
     "status": 409
   },
-  "owner_booking_checked_in": {
-    "base_amount_paise": 50000,
-    "booking_code": "ZUR-NZ7NMDDP",
-    "booking_date": "2026-12-03",
-    "can_cancel": false,
-    "cancel_reason": null,
-    "cancelled_at": null,
-    "checked_in_at": "2026-11-30T13:42:27.899415Z",
+  "manual_error_already_checked_in": {
+    "body": {
+      "code": "ALREADY_CHECKED_IN",
+      "details": {
+        "booking_code": "ZUR-5G9ERME5",
+        "checked_in_at": "2026-12-01T17:51:38.161690+00:00"
+      },
+      "message": "This booking has already been checked in.",
+      "request_id": "b3546e1704954d06b78e5d89812be59c"
+    },
+    "status": 409
+  },
+  "manual_success": {
+    "booking_code": "ZUR-5G9ERME5",
+    "booking_date": "2026-12-04",
+    "booking_id": "026f2290-6727-474b-8519-502e6df6c6e4",
+    "checked_in_at": "2026-12-01T17:51:38.161690Z",
+    "checked_in_by": "f12b3d14-dc45-4035-a502-ca1b8b789f95",
     "checkin_status": "checked_in",
-    "created_at": "2026-11-30T13:42:27.767235Z",
     "currency": "INR",
     "customer_name": "Cathy Customer",
     "duration_minutes": 60,
-    "ends_at": "2026-11-30T14:32:27.870747Z",
+    "ends_at": "2026-12-01T18:41:38.140844Z",
+    "local_end": "00:11",
+    "local_start": "23:11",
+    "payment_status": "paid",
+    "resource_name": "Court 1",
+    "starts_at": "2026-12-01T17:41:38.140844Z",
+    "status": "confirmed",
+    "timezone": "Asia/Kolkata",
+    "total_amount_paise": 50000,
+    "venue_id": "aee439d3-b02f-4981-987c-e902c54cf462",
+    "venue_name": "Ace Arena"
+  },
+  "owner_booking_checked_in": {
+    "base_amount_paise": 50000,
+    "booking_code": "ZUR-AUHZVUW3",
+    "booking_date": "2026-12-04",
+    "can_cancel": false,
+    "cancel_reason": null,
+    "cancelled_at": null,
+    "checked_in_at": "2026-12-01T17:51:37.709164Z",
+    "checkin_status": "checked_in",
+    "created_at": "2026-12-01T17:51:37.563538Z",
+    "currency": "INR",
+    "customer_name": "Cathy Customer",
+    "duration_minutes": 60,
+    "ends_at": "2026-12-01T18:41:37.678013Z",
     "expires_at": null,
     "history": [
       {
         "actor_role": "customer",
-        "created_at": "2026-11-30T13:42:27.767235Z",
+        "created_at": "2026-12-01T17:51:37.563538Z",
         "from_status": null,
         "reason": null,
         "to_status": "pending_payment"
       },
       {
         "actor_role": "system",
-        "created_at": "2026-11-30T13:42:27.839355Z",
+        "created_at": "2026-12-01T17:51:37.642321Z",
         "from_status": "pending_payment",
         "reason": "Payment verified.",
         "to_status": "confirmed"
       }
     ],
-    "id": "bd844c94-8c4c-4241-8f00-11bc56ad832a",
-    "local_end": "20:02",
-    "local_start": "19:02",
+    "id": "8438a3ec-d85b-41b6-9ba7-6f8bbb5cb896",
+    "local_end": "00:11",
+    "local_start": "23:11",
     "payment_status": "paid",
     "price": {
       "base_amount_paise": 50000,
@@ -260,35 +294,143 @@
       "total_amount_paise": 50000,
       "version": 2
     },
-    "resource_id": "10433554-63bf-4b6e-8d8b-b4651a8885f9",
+    "resource_id": "736130db-8ec8-4781-b14c-edf8a06cfbca",
     "resource_name": "Court 1",
-    "starts_at": "2026-11-30T13:32:27.870747Z",
+    "starts_at": "2026-12-01T17:41:37.678013Z",
     "status": "confirmed",
     "timezone": "Asia/Kolkata",
     "total_amount_paise": 50000,
-    "venue_id": "fb0234d6-7368-44d1-b094-2ebf02483c8c",
+    "venue_id": "aee439d3-b02f-4981-987c-e902c54cf462",
     "venue_name": "Ace Arena"
   },
   "scan_success": {
-    "booking_code": "ZUR-NZ7NMDDP",
-    "booking_date": "2026-12-03",
-    "booking_id": "bd844c94-8c4c-4241-8f00-11bc56ad832a",
-    "checked_in_at": "2026-11-30T13:42:27.899415Z",
-    "checked_in_by": "c6002910-e50d-4bb3-b9f7-39d6be48940b",
+    "booking_code": "ZUR-AUHZVUW3",
+    "booking_date": "2026-12-04",
+    "booking_id": "8438a3ec-d85b-41b6-9ba7-6f8bbb5cb896",
+    "checked_in_at": "2026-12-01T17:51:37.709164Z",
+    "checked_in_by": "f12b3d14-dc45-4035-a502-ca1b8b789f95",
     "checkin_status": "checked_in",
     "currency": "INR",
     "customer_name": "Cathy Customer",
     "duration_minutes": 60,
-    "ends_at": "2026-11-30T14:32:27.870747Z",
-    "local_end": "20:02",
-    "local_start": "19:02",
+    "ends_at": "2026-12-01T18:41:37.678013Z",
+    "local_end": "00:11",
+    "local_start": "23:11",
     "payment_status": "paid",
     "resource_name": "Court 1",
-    "starts_at": "2026-11-30T13:32:27.870747Z",
+    "starts_at": "2026-12-01T17:41:37.678013Z",
     "status": "confirmed",
     "timezone": "Asia/Kolkata",
     "total_amount_paise": 50000,
-    "venue_id": "fb0234d6-7368-44d1-b094-2ebf02483c8c",
+    "venue_id": "aee439d3-b02f-4981-987c-e902c54cf462",
     "venue_name": "Ace Arena"
+  },
+  "search_checked_in": {
+    "has_more": false,
+    "items": [
+      {
+        "base_amount_paise": 50000,
+        "booking_code": "ZUR-5G9ERME5",
+        "booking_date": "2026-12-04",
+        "can_cancel": false,
+        "can_check_in": false,
+        "cancel_reason": null,
+        "cancelled_at": null,
+        "checked_in_at": "2026-12-01T17:51:38.161690Z",
+        "checkin_block_code": "ALREADY_CHECKED_IN",
+        "checkin_block_message": "This booking has already been checked in.",
+        "checkin_status": "checked_in",
+        "created_at": "2026-12-01T17:51:38.080503Z",
+        "currency": "INR",
+        "customer_name": "Cathy Customer",
+        "duration_minutes": 60,
+        "ends_at": "2026-12-01T18:41:38.140844Z",
+        "expires_at": null,
+        "history": [],
+        "id": "026f2290-6727-474b-8519-502e6df6c6e4",
+        "local_end": "00:11",
+        "local_start": "23:11",
+        "payment_status": "paid",
+        "price": {
+          "base_amount_paise": 50000,
+          "coupon_code": null,
+          "currency": "INR",
+          "discount_paise": 0,
+          "fees_paise": 0,
+          "finance_config_version": null,
+          "note": "No fees or tax are configured.",
+          "quantity": 1,
+          "slot_minutes": 60,
+          "slot_price_paise": 50000,
+          "tax_paise": 0,
+          "total_amount_paise": 50000,
+          "version": 2
+        },
+        "resource_id": "736130db-8ec8-4781-b14c-edf8a06cfbca",
+        "resource_name": "Court 1",
+        "starts_at": "2026-12-01T17:41:38.140844Z",
+        "status": "confirmed",
+        "timezone": "Asia/Kolkata",
+        "total_amount_paise": 50000,
+        "venue_id": "aee439d3-b02f-4981-987c-e902c54cf462",
+        "venue_name": "Ace Arena"
+      }
+    ],
+    "limit": 20,
+    "offset": 0
+  },
+  "search_ready": {
+    "has_more": false,
+    "items": [
+      {
+        "base_amount_paise": 50000,
+        "booking_code": "ZUR-5G9ERME5",
+        "booking_date": "2026-12-04",
+        "can_cancel": false,
+        "can_check_in": true,
+        "cancel_reason": null,
+        "cancelled_at": null,
+        "checked_in_at": null,
+        "checkin_block_code": null,
+        "checkin_block_message": null,
+        "checkin_status": "pending",
+        "created_at": "2026-12-01T17:51:38.080503Z",
+        "currency": "INR",
+        "customer_name": "Cathy Customer",
+        "duration_minutes": 60,
+        "ends_at": "2026-12-01T18:41:38.140844Z",
+        "expires_at": null,
+        "history": [],
+        "id": "026f2290-6727-474b-8519-502e6df6c6e4",
+        "local_end": "00:11",
+        "local_start": "23:11",
+        "payment_status": "paid",
+        "price": {
+          "base_amount_paise": 50000,
+          "coupon_code": null,
+          "currency": "INR",
+          "discount_paise": 0,
+          "fees_paise": 0,
+          "finance_config_version": null,
+          "note": "No fees or tax are configured.",
+          "quantity": 1,
+          "slot_minutes": 60,
+          "slot_price_paise": 50000,
+          "tax_paise": 0,
+          "total_amount_paise": 50000,
+          "version": 2
+        },
+        "resource_id": "736130db-8ec8-4781-b14c-edf8a06cfbca",
+        "resource_name": "Court 1",
+        "starts_at": "2026-12-01T17:41:38.140844Z",
+        "status": "confirmed",
+        "timezone": "Asia/Kolkata",
+        "total_amount_paise": 50000,
+        "venue_id": "aee439d3-b02f-4981-987c-e902c54cf462",
+        "venue_name": "Ace Arena"
+      }
+    ],
+    "limit": 20,
+    "offset": 0
   }
 }

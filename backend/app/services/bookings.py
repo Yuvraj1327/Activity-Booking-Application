@@ -6,14 +6,16 @@ in-transaction revalidation with the slot engine, idempotency, and lazy settleme
 holds / finished bookings.
 """
 
+import contextlib
 import hashlib
+import re
 import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, func, select, update
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -47,15 +49,19 @@ from app.schemas.booking import (
     CancellationPreview,
     OwnerBookingOut,
     OwnerBookingPage,
+    OwnerBookingSearchItem,
+    OwnerBookingSearchPage,
     QuoteOut,
     StatusEvent,
 )
 from app.services.availability import is_configured, load_busy, load_schedule, utcnow
+from app.services.checkin import CheckinService
 from app.services.commission import CommissionService
 from app.services.coupons import CouponService
 from app.services.ledger import active_config, rules_of
 from app.services.notifications import EmailSpec, NotificationService
 from app.services.profiles import ProfileService
+from app.utils.search import like_pattern
 
 _CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O/1/I/L
 _BUCKETS = ("upcoming", "past", "cancelled")
@@ -644,6 +650,51 @@ class BookingService:
             offset=offset,
             has_more=len(rows) > limit,
         )
+
+    async def search_owner(self, owner_id: UUID, q: str, limit: int, offset: int) -> OwnerBookingSearchPage:
+        """Find bookings at the owner's venues by booking reference / id, customer name or customer phone.
+
+        Searches every bucket (upcoming, past, cancelled), never other owners' bookings and never unpaid
+        holds (same visibility as the bookings list). Each hit says whether it can be checked in right
+        now, using the same rulebook as the QR scan.
+        """
+        now = utcnow()
+        q = q.strip()
+        venue_ids = await self._owner_venue_ids(owner_id)
+        await self.settle_due(venue_ids=venue_ids, now=now)
+        pattern = like_pattern(q)
+        matches = [
+            Booking.booking_code.ilike(pattern, escape="\\"),
+            Profile.full_name.ilike(pattern, escape="\\"),
+        ]
+        with contextlib.suppress(ValueError):  # a full booking id also works
+            matches.append(Booking.id == UUID(q))
+        digits = re.sub(r"\D", "", q)
+        if len(digits) >= 4 and re.fullmatch(r"[+\d\s()\-.]+", q):  # looks like a phone number
+            matches.append(func.regexp_replace(Profile.phone, r"\D", "", "g").like(f"%{digits}%"))
+        rows = (
+            await self.s.execute(
+                select(Booking, Profile.full_name)
+                .join(Profile, Profile.id == Booking.customer_id)
+                .where(Booking.venue_id.in_(venue_ids), Booking.status.notin_(tuple(st.HOLDS)), or_(*matches))
+                .order_by(Booking.starts_at.desc(), Booking.id)
+                .limit(limit + 1)
+                .offset(offset)
+            )
+        ).all()
+        await self.s.commit()
+        items = []
+        for b, name in rows[:limit]:
+            blocked = CheckinService.refusal_for(b, now)
+            items.append(
+                OwnerBookingSearchItem(
+                    **self._owner_out(b, name, now).model_dump(),
+                    can_check_in=blocked is None,
+                    checkin_block_code=blocked.code if blocked else None,
+                    checkin_block_message=blocked.message if blocked else None,
+                )
+            )
+        return OwnerBookingSearchPage(items=items, limit=limit, offset=offset, has_more=len(rows) > limit)
 
     async def get_owner(self, owner_id: UUID, booking_id: UUID) -> OwnerBookingOut:
         now = utcnow()

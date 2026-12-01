@@ -685,6 +685,8 @@ class OwnerBooking {
     required this.customerName,
     this.checkinStatus = 'pending',
     this.checkedInAt,
+    this.canCheckIn = false,
+    this.checkinBlockMessage,
     this.history = const [],
   });
   factory OwnerBooking.fromJson(Map<String, dynamic> j) => OwnerBooking(
@@ -703,6 +705,8 @@ class OwnerBooking {
         customerName: j['customer_name'] as String? ?? '',
         checkinStatus: j['checkin_status'] as String? ?? 'pending',
         checkedInAt: j['checked_in_at'] == null ? null : DateTime.parse(j['checked_in_at'] as String),
+        canCheckIn: j['can_check_in'] as bool? ?? false,
+        checkinBlockMessage: j['checkin_block_message'] as String?,
         history: [for (final e in (j['history'] as List<dynamic>? ?? const [])) BookingEvent.fromJson(e as Map<String, dynamic>)],
       );
   final String id;
@@ -720,6 +724,9 @@ class OwnerBooking {
   final String customerName;
   final String checkinStatus; // pending | checked_in
   final DateTime? checkedInAt;
+  // Only present in search results: whether the server would accept a check-in right now, and if not, why.
+  final bool canCheckIn;
+  final String? checkinBlockMessage;
   final List<BookingEvent> history;
   String get statusLabel => bookingStatusLabel(status);
   bool get isCheckedIn => checkinStatus == 'checked_in';

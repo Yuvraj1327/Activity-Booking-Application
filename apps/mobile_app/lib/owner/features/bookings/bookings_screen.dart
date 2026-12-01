@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_shared/flutter_shared.dart';
@@ -7,22 +9,67 @@ import 'package:zuruv/core/constants/tokens.dart';
 import 'package:zuruv/core/theme/owner_theme.dart';
 import 'package:zuruv/core/network/api_helpers.dart';
 import 'package:zuruv/owner/core/utils/format.dart';
+import 'package:zuruv/owner/features/bookings/booking_search.dart';
 import 'package:zuruv/owner/shared/models/models.dart';
 import 'package:zuruv/owner/shared/repositories/owner_repository.dart';
 import 'package:zuruv/owner/shared/widgets/common_widgets.dart';
 
-/// Bookings at the owner's venues: Upcoming / Past / Cancelled. Read-only: owners cannot change
-/// a booking's status (cancellation by owners is an open business decision).
+/// Bookings at the owner's venues: Upcoming / Past / Cancelled, with a search bar above them.
+/// Owners cannot change a booking's status from the lists (cancellation by owners is an open business
+/// decision); the only action is "Mark as Checked In" on a search result, which the server validates.
 /// Unpaid holds are not shown; a booking appears once it is confirmed.
-class BookingsScreen extends StatelessWidget {
+class BookingsScreen extends StatefulWidget {
   const BookingsScreen({super.key});
 
   static const _tabs = [('Upcoming', 'upcoming'), ('Past', 'past'), ('Cancelled', 'cancelled')];
 
+  /// Fewest characters the server accepts for a search.
+  static const minSearchLength = 3;
+
+  @override
+  State<BookingsScreen> createState() => _BookingsScreenState();
+}
+
+class _BookingsScreenState extends State<BookingsScreen> {
+  final _controller = TextEditingController();
+  Timer? _debounce;
+  String _query = ''; // what is currently searched (trimmed); empty = show the tabs
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _changed(String text) {
+    _debounce?.cancel();
+    if (text.trim().length < BookingsScreen.minSearchLength) {
+      setState(() => _query = ''); // nothing to search yet, and never a stale earlier query
+      return;
+    }
+    // Wait for a pause in typing so every keystroke is not a request.
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) setState(() => _query = text.trim());
+    });
+  }
+
+  void _submitted(String text) {
+    _debounce?.cancel();
+    setState(() => _query = text.trim().length < BookingsScreen.minSearchLength ? '' : text.trim());
+  }
+
+  void _clear() {
+    _debounce?.cancel();
+    _controller.clear();
+    setState(() => _query = '');
+  }
+
   @override
   Widget build(BuildContext context) {
+    final searching = _controller.text.trim().isNotEmpty;
     return DefaultTabController(
-      length: _tabs.length,
+      length: BookingsScreen._tabs.length,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Bookings'),
@@ -35,27 +82,66 @@ class BookingsScreen extends StatelessWidget {
             ),
           ],
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(56),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 10),
-              child: Container(
-                decoration: BoxDecoration(color: OwnerColors.tint, borderRadius: BorderRadius.circular(14)),
-                padding: const EdgeInsets.all(4),
-                child: TabBar(
-                  dividerColor: Colors.transparent,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicator: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(10)),
-                  labelColor: Colors.white,
-                  unselectedLabelColor: Theme.of(context).colorScheme.primary,
-                  labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-                  splashBorderRadius: BorderRadius.circular(10),
-                  tabs: [for (final t in _tabs) Tab(height: 38, text: t.$1)],
+            preferredSize: Size.fromHeight(searching ? 64 : 120),
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 8),
+                child: TextField(
+                  controller: _controller,
+                  textInputAction: TextInputAction.search,
+                  onChanged: (t) {
+                    setState(() {}); // switches between the tabs and the results
+                    _changed(t);
+                  },
+                  onSubmitted: _submitted,
+                  decoration: InputDecoration(
+                    hintText: 'Search booking ID, customer name or phone',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: searching ? IconButton(tooltip: 'Clear search', icon: const Icon(Icons.close_rounded), onPressed: _clear) : null,
+                    isDense: true,
+                  ),
                 ),
               ),
-            ),
+              if (!searching)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, 10),
+                  child: Container(
+                    decoration: BoxDecoration(color: OwnerColors.tint, borderRadius: BorderRadius.circular(14)),
+                    padding: const EdgeInsets.all(4),
+                    child: TabBar(
+                      dividerColor: Colors.transparent,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicator: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(10)),
+                      labelColor: Colors.white,
+                      unselectedLabelColor: Theme.of(context).colorScheme.primary,
+                      labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                      splashBorderRadius: BorderRadius.circular(10),
+                      tabs: [for (final t in BookingsScreen._tabs) Tab(height: 38, text: t.$1)],
+                    ),
+                  ),
+                ),
+            ]),
           ),
         ),
-        body: TabBarView(children: [for (final t in _tabs) BookingBucket(bucket: t.$2)]),
+        // Both stay mounted: leaving the search does not reload the tabs the owner was looking at.
+        body: IndexedStack(
+          index: searching ? 1 : 0,
+          children: [
+            TabBarView(children: [for (final t in BookingsScreen._tabs) BookingBucket(bucket: t.$2)]),
+            if (!searching)
+              const SizedBox.shrink()
+            else if (_controller.text.trim().length < BookingsScreen.minSearchLength)
+              const EmptyState(
+                icon: Icons.search_rounded,
+                title: 'Keep typing',
+                message: 'Type at least 3 characters of the booking ID, the customer\'s name or their phone number.',
+              )
+            else if (_query.length < BookingsScreen.minSearchLength)
+              const LoadingView() // waiting for the typing pause
+            else
+              BookingSearchResults(query: _query),
+          ],
+        ),
       ),
     );
   }
