@@ -124,6 +124,12 @@ class Settings(BaseSettings):
     # In-process housekeeping loop (outbox retry, payment reconciliation). 0 disables it.
     background_sweep_seconds: int = Field(default=60, ge=0, le=3600)
     payment_reconcile_after_minutes: int = Field(default=3, ge=1, le=1440)
+    # The sweep stops asking Razorpay about a still-open payment once it is this old. A payment captured
+    # later still arrives through the webhook, and the admin reconciliation run compares against Razorpay.
+    payment_reconcile_max_age_hours: int = Field(default=48, ge=1, le=720)
+    # GET /payments/{id} asks Razorpay about an open payment at most once per this many seconds per payment
+    # (the app polls more often than that). 0 = ask every time.
+    payment_status_check_seconds: int = Field(default=10, ge=0, le=300)
 
     # Per-client request cap for write/expensive endpoints (app/core/ratelimit.py). 0 disables it.
     rate_limit_per_minute: int = Field(default=60, ge=0, le=100000)

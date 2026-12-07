@@ -115,6 +115,16 @@ def clean_db(db_url: str) -> str:
     return db_url
 
 
+@pytest.fixture(autouse=True)
+def _fresh_gateway_throttle() -> Iterator[None]:
+    """The gateway-check limiter is process-wide state: every test starts and ends with it empty."""
+    from app.services.gateway_throttle import payment_checks
+
+    payment_checks.clear()
+    yield
+    payment_checks.clear()
+
+
 # ---------------------------------------------------------------------------- data helpers
 async def _fetch(url: str, sql: str, *args: object) -> list[asyncpg.Record]:
     conn = await asyncpg.connect(url)

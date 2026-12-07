@@ -84,6 +84,16 @@ Holds still expire lazily (`BookingService.settle_due`) and the background sweep
 
 No Redis or Celery. Notifications and emails are written to the database (an outbox) in the same transaction as the business change, then delivered **after commit** by a FastAPI background task. One `asyncio` loop per API process (`BACKGROUND_SWEEP_SECONDS`, default 60, `0` disables) retries undelivered pushes and emails, expires holds and reconciles payments that stayed open longer than `PAYMENT_RECONCILE_AFTER_MINUTES`. Every claim uses `FOR UPDATE SKIP LOCKED`, so several instances are safe. Revisit when volume or latency requires a real worker.
 
+## How often Razorpay is asked
+
+Razorpay is asked about a payment only from these places: `POST /payments/verify` (one fetch; a repeat of an already-captured payment is answered from our record), the signed webhook (one fetch per new event), `GET /payments/{id}` and the background sweep.
+
+* `GET /payments/{id}` (the app's "waiting for confirmation" poll) asks Razorpay for an open payment at most once per `PAYMENT_STATUS_CHECK_SECONDS` (default 10) per payment; in between it returns our stored state. Confirmed payments are never re-checked.
+* The sweep (`reconcile_open`) only looks at open payments younger than `PAYMENT_RECONCILE_MAX_AGE_HOURS` (default 48), newest first, at most 25 gateway calls per run, and backs off with age (about once a minute for 30 minutes, every 15 minutes up to 6 hours, every 2 hours after). A checkout the customer cancelled leaves a `created` payment: it used to be re-checked every minute for ever.
+* The limiter is in process (`app/services/gateway_throttle.py`); several instances or a restart can only cause a few extra calls, never a missed confirmation. Money that arrives after the sweep stopped looking is still applied by the webhook, and the admin reconciliation run compares against Razorpay.
+
+The app polls our backend (not Razorpay) on a bounded schedule: 8 checks at most, 3 s growing to 15 s, 90 s deadline, cancelled when the screen closes. A cancelled checkout is not polled at all.
+
 ## What is not built (and why)
 
 Refunds, refund policy, platform fee/commission/GST, payouts and settlement, coupons: unapproved rules (Q7–Q10, N7). Cancelling a **paid** booking still answers `409 CANCELLATION_NOT_AVAILABLE`.

@@ -77,6 +77,8 @@ Real credentials are never committed and never placed in Flutter or in `NEXT_PUB
 | `GOOGLE_MAPS_API_KEY` | Secret, optional. Google Places API (New) key used by `/api/v1/places/*`. Never sent to clients or logged. Unset = those endpoints return `503 PLACES_NOT_CONFIGURED`; the rest of the API is unaffected. |
 | `BACKGROUND_SWEEP_SECONDS` | Default 60; `0` disables the in-process retry/reconciliation loop. |
 | `PAYMENT_RECONCILE_AFTER_MINUTES` | Default 3; open payments older than this are reconciled with Razorpay by the sweep. |
+| `PAYMENT_RECONCILE_MAX_AGE_HOURS` | Default 48; the sweep stops re-checking an open payment with Razorpay once it is this old (checks also back off with age: ~1/min for 30 min, every 15 min to 6 h, every 2 h after). Late money still arrives through the webhook. |
+| `PAYMENT_STATUS_CHECK_SECONDS` | Default 10; `GET /payments/{id}` asks Razorpay about an open payment at most once per this many seconds per payment. `0` = every call. |
 
 Flutter apps: Firebase is configured through the native `google-services.json` / `GoogleService-Info.plist` (not in git). No Razorpay secret and no service account ever goes in `.env`.
 

@@ -55,6 +55,7 @@ from app.schemas.payment import (
 )
 from app.services.bookings import BookingService
 from app.services.checkin import CheckinService
+from app.services.gateway_throttle import payment_checks
 from app.services.notifications import EmailSpec, NotificationService
 from app.utils.search import like_pattern
 
@@ -71,6 +72,16 @@ _HANDLED_EVENTS = {
     "refund.failed",
 }
 _SENSITIVE_KEYS = {"card", "vpa", "email", "contact", "bank", "wallet", "acquirer_data", "notes"}
+
+
+def reconcile_interval(age: timedelta) -> timedelta:
+    """How long the sweep waits before asking the gateway about the same open payment again.
+    Fresh payments are the ones whose webhook is most likely just late; old ones are mostly abandoned."""
+    if age <= timedelta(minutes=30):
+        return timedelta(seconds=45)  # about once per sweep tick
+    if age <= timedelta(hours=6):
+        return timedelta(minutes=15)
+    return timedelta(hours=2)
 
 
 def _unavailable(what: str) -> Unavailable:
@@ -187,6 +198,12 @@ class PaymentService:
             await self.s.commit()
             logger.warning("payment_signature_invalid", extra={"payment_id": str(payment.id)})
             raise BadRequestError("Payment verification failed.", code="PAYMENT_SIGNATURE_INVALID")
+        if payment.status in pst.PAID and payment.provider_payment_id == payment_id:
+            # The same genuine callback again (retry, double delivery): the gateway already told us this
+            # exact payment is captured, so there is nothing new to ask Razorpay.
+            self._event(payment, "checkout.verify", "verify", "duplicate", payment_id=payment_id)
+            await self.s.commit()
+            return await self._load_out(payment.id)
         try:
             evidence = await self.gw.fetch_payment(payment_id)
         except ServiceUnavailableError:
@@ -688,8 +705,14 @@ class PaymentService:
             raise NotFoundError("Payment not found.", code="PAYMENT_NOT_FOUND")
         payment = await self.s.get(Payment, payment_id)
         assert payment is not None
-        if payment.status in pst.OPEN and self.gw.configured:
-            await self.reconcile(payment.id)  # delayed confirmation: ask the gateway what happened
+        if (
+            payment.status in pst.OPEN
+            and self.gw.configured
+            and payment_checks.due(payment.id, self.settings.payment_status_check_seconds)
+        ):
+            # Delayed confirmation: ask the gateway what happened. Rate-limited per payment, because the
+            # app polls every few seconds and each call here would otherwise be a Razorpay GET.
+            await self.reconcile(payment.id)
             await self.s.commit()
         return await self._load_out(payment_id)
 
@@ -717,6 +740,7 @@ class PaymentService:
         payment = await self.s.get(Payment, payment_id)
         if payment is None or payment.status not in pst.OPEN:
             return "ignored"
+        payment_checks.mark(payment.id)  # marked even when the call fails: never hammer a struggling gateway
         try:
             attempts = await self.gw.fetch_order_payments(payment.provider_order_id)
         except ServiceUnavailableError:
@@ -730,18 +754,33 @@ class PaymentService:
         )
 
     async def reconcile_open(self, limit: int = 25) -> int:
-        cutoff = datetime.now(UTC) - timedelta(minutes=self.settings.payment_reconcile_after_minutes)
-        ids = (
-            await self.s.scalars(
-                select(Payment.id)
-                .join(Booking, Booking.id == Payment.booking_id)
-                .where(Payment.status.in_(tuple(pst.OPEN)), Payment.created_at <= cutoff)
-                .order_by(Payment.created_at)
-                .limit(limit)
+        """Sweep: re-check open payments whose webhook may have been lost. Returns how many were asked.
+
+        Bounded in three ways so an abandoned checkout can never cost Razorpay calls for ever:
+        only payments younger than `payment_reconcile_max_age_hours`; each one no more often than its age
+        tier allows (see `reconcile_interval`); and at most `limit` gateway calls per sweep, newest first,
+        so old abandoned orders cannot crowd out a fresh payment."""
+        now = datetime.now(UTC)
+        cutoff = now - timedelta(minutes=self.settings.payment_reconcile_after_minutes)
+        oldest = now - timedelta(hours=self.settings.payment_reconcile_max_age_hours)
+        candidates = (
+            await self.s.execute(
+                select(Payment.id, Payment.created_at)
+                .where(
+                    Payment.status.in_(tuple(pst.OPEN)),
+                    Payment.created_at <= cutoff,
+                    Payment.created_at >= oldest,
+                )
+                .order_by(Payment.created_at.desc())
+                .limit(limit * 8)  # look past ones that are not due yet; only `limit` get a gateway call
             )
         ).all()
         done = 0
-        for pid in ids:
+        for pid, created_at in candidates:
+            if done >= limit:
+                break
+            if not payment_checks.due(pid, reconcile_interval(now - created_at).total_seconds()):
+                continue
             try:
                 await self.reconcile(pid)
                 await self.s.commit()

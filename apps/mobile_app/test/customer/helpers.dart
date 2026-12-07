@@ -401,11 +401,25 @@ class FakeCheckoutLauncher implements CheckoutLauncher {
   final List<CheckoutResult> results;
   final List<CheckoutConfig> opened = [];
 
+  /// When set, the NEXT open() waits for this instead of answering (a checkout that is still on screen).
+  Completer<CheckoutResult>? gate;
+
+  /// How many times the screen gave up waiting for an open checkout.
+  int abandoned = 0;
+
   @override
   Future<CheckoutResult> open(CheckoutConfig config) async {
     opened.add(config);
+    final g = gate;
+    if (g != null) {
+      gate = null;
+      return g.future;
+    }
     return results.length > 1 ? results.removeAt(0) : results.first;
   }
+
+  @override
+  void abandon() => abandoned++;
 }
 
 CheckoutSuccess okCheckout() => const CheckoutSuccess(orderId: 'order_1', paymentId: 'pay_1', signature: 'sig_1');
@@ -558,6 +572,7 @@ class TestEnv {
     FakeBookingRepository? bookings,
     FakePaymentRepository? payments,
     FakeCheckoutLauncher? checkout,
+    this.pollConfig = const PollConfig(interval: Duration.zero, attempts: 3),
     FakeNotificationRepository? notifications,
     FakeReviewRepository? reviews,
     FakeDirectionsLauncher? directions,
@@ -587,6 +602,7 @@ class TestEnv {
   final FakeDirectionsLauncher directions;
   final FakeSettingsRepository settings;
   final Duration checkinPoll;
+  final PollConfig pollConfig;
 
   Future<Widget> app({Map<String, Object> prefs = const {PrefKeys.onboardingDone: true}}) async {
     SharedPreferences.setMockInitialValues(prefs);
@@ -603,7 +619,7 @@ class TestEnv {
         reviewRepositoryProvider.overrideWithValue(reviews),
         directionsLauncherProvider.overrideWithValue(directions),
         checkinPollIntervalProvider.overrideWithValue(checkinPoll),
-        pollConfigProvider.overrideWithValue(const PollConfig(interval: Duration.zero, attempts: 3)),
+        pollConfigProvider.overrideWithValue(pollConfig),
         profileRepositoryProvider.overrideWithValue(profiles),
         locationServiceProvider.overrideWithValue(location),
         avatarServiceProvider.overrideWithValue(FakeAvatarService()),

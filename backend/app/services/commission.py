@@ -180,8 +180,18 @@ class CommissionService:
         try:
             async with self.s.begin_nested():
                 await self.snapshot_for_booking(booking, at=at)
-        except Exception:
-            logger.exception("commission_snapshot_failed", extra={"booking_id": str(booking.id)})
+        except Exception as exc:
+            # The savepoint is already rolled back, so the booking (and its payment) is unaffected; the ledger
+            # backfills the snapshot later. The cause is in the traceback: the fields below make it searchable
+            # (e.g. sqlstate 42P01 = the table is missing because migration 0012 was not applied).
+            logger.exception(
+                "commission_snapshot_failed",
+                extra={
+                    "booking_id": str(booking.id),
+                    "error_type": type(exc).__name__,
+                    "sqlstate": getattr(getattr(exc, "orig", None), "sqlstate", None),
+                },
+            )
 
     # ================================================================== rule management
     @staticmethod

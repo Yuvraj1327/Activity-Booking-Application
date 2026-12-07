@@ -50,6 +50,9 @@ class FakeGateway(RazorpayGateway):
         self.unreachable = False
         self.capture_calls: list[str] = []
         self.create_calls = 0
+        self.fetch_payment_calls = 0  # GET /payments/{id}
+        self.fetch_order_calls = 0  # GET /orders/{id}/payments
+        self.timeout = False  # the gateway accepts the request but never answers in time (outcome unknown)
         # refunds
         self.refunds: dict[str, GatewayRefund] = {}
         self.refund_keys: dict[str, str] = {}
@@ -59,6 +62,8 @@ class FakeGateway(RazorpayGateway):
     def _check(self) -> None:
         if self.unreachable:
             raise ServiceUnavailableError("down", code="PAYMENT_PROVIDER_UNAVAILABLE")
+        if self.timeout:
+            raise GatewayUncertainError("timeout", code="PAYMENT_PROVIDER_TIMEOUT")
 
     async def create_order(
         self, *, amount_paise: int, currency: str, receipt: str, notes: dict[str, str]
@@ -70,10 +75,12 @@ class FakeGateway(RazorpayGateway):
         return order
 
     async def fetch_payment(self, payment_id: str) -> GatewayPayment:
+        self.fetch_payment_calls += 1
         self._check()
         return self.payments[payment_id]
 
     async def fetch_order_payments(self, order_id: str) -> list[GatewayPayment]:
+        self.fetch_order_calls += 1
         self._check()
         return [self.payments[p] for p in self.order_payments.get(order_id, [])]
 
