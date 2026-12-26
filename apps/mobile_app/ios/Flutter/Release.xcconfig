@@ -1,2 +1,7 @@
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
 #include "Generated.xcconfig"
 #include? "Secrets.xcconfig"
+
+// App Store Connect version is "1.0". pubspec needs 3-part semver (1.0.0), so pin the iOS Release
+// marketing version here (must come after Generated.xcconfig). Build number still comes from pubspec.
+FLUTTER_BUILD_NAME=1.0

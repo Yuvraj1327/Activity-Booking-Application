@@ -1,6 +1,6 @@
 name: zuruv
 description: ZURUV. Discover. Book. Play. One mobile app for players (customers) and venue owners.
-version: 0.1.0+1
+version: 1.0.0+4
 publish_to: none
 
 environment:
