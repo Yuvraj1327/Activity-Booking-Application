@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/*
+ * ZURUV brand tokens. Values come from the mobile app's ZuruvColors
+ * (packages/flutter_shared/lib/src/theme/zuruv_colors.dart), which marks them as
+ * sampled/approximate. Confirm exact values with the brand owner.
+ *   primary = customer blue, violet = owner accent, both seen in the logo gradient.
+ */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --color-primary: #0b4fd8;
+  --color-primary-dark: #093fae;
+  --color-violet: #4b2af9;
+  --color-violet-tint: #f5f1ff;
+  --color-tint: #eaf2ff;
+  --color-navy: #0f1b33;
+  --color-ink: #14151a;
+  --color-muted: #686b72;
+  --color-line: #e4e4ec;
+  --color-surface: #f6f8fc;
+  --color-success: #0caf61;
+
+  --shadow-card: 0 1px 2px rgb(20 21 26 / 0.04), 0 8px 24px -12px rgb(11 79 216 / 0.14);
+  --shadow-card-hover: 0 2px 4px rgb(20 21 26 / 0.05), 0 18px 40px -16px rgb(11 79 216 / 0.28);
+  --shadow-phone: 0 30px 60px -20px rgb(15 27 51 / 0.45);
+
+  /* Breakpoints: Tailwind defaults (sm 640, md 768, lg 1024, xl 1280). */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Section ids sit below the sticky navbar when scrolled to. */
+    scroll-padding-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  /* On navy / blue surfaces the blue focus ring would not be visible: use white there. */
+  .on-dark :focus-visible {
+    outline-color: #fff;
+  }
+
+  ::selection {
+    background: var(--color-tint);
+    color: var(--color-primary-dark);
+  }
+}
+
+@layer utilities {
+  /* Brand gradient (logo: violet to blue). Used once, on the hero headline accent. */
+  .text-brand-gradient {
+    background-image: linear-gradient(100deg, var(--color-violet), var(--color-primary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/*
+ * Scroll reveal (see components/ui/Reveal.tsx). Elements are visible by default; only those that start
+ * below the viewport are hidden after hydration and then eased in once. Opacity and translate only.
+ */
+[data-reveal="hidden"] {
+  opacity: 0;
+  translate: 0 1.25rem;
+}
+[data-reveal="shown"] {
+  transition:
+    opacity 0.7s ease-out,
+    translate 0.7s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows High Contrast: gradient-clipped text would disappear. */
+@media (forced-colors: active) {
+  .text-brand-gradient {
+    background: none;
+    color: CanvasText;
+  }
+}
