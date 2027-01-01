@@ -7,7 +7,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-title" className="bg-surface py-20 sm:py-24">
+    <section id="about" aria-labelledby="about-title" className="bg-surface py-14 sm:py-24">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         {/* Visual: real ZURUV illustration of players connecting to a venue */}
         <Reveal className="relative">

@@ -12,7 +12,7 @@ export function Download() {
   const pending = !googlePlay || !appStore;
 
   return (
-    <section id={DOWNLOAD_TARGET_ID} aria-labelledby="download-title" className="py-20 sm:py-24">
+    <section id={DOWNLOAD_TARGET_ID} aria-labelledby="download-title" className="py-14 sm:py-24">
       <Container>
         <Reveal className="on-dark relative overflow-hidden rounded-3xl bg-primary text-white">
           {/* One soft circle behind the phone; no gradients. */}
@@ -21,13 +21,13 @@ export function Download() {
             className="absolute -bottom-32 -right-20 size-[28rem] rounded-full bg-white/10 sm:size-[34rem] lg:right-0"
           />
 
-          <div className="relative grid items-center gap-10 px-6 pt-12 sm:px-12 sm:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-6 lg:px-16 lg:py-0">
+          <div className="relative grid items-center gap-10 px-5 pt-10 sm:px-12 sm:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-6 lg:px-16 lg:py-0">
             <div className="text-center lg:py-20 lg:text-left">
               <p className="text-sm font-semibold uppercase tracking-widest text-white/90">Get the app</p>
               <h2 id="download-title" className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
                 Your Next Game Starts with ZURUV
               </h2>
-              <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/85 lg:mx-0">
+              <p className="mx-auto mt-4 max-w-xl text-base sm:mt-5 sm:text-lg leading-relaxed text-white/85 lg:mx-0">
                 Discover sports venues, explore activities and book your next game with ease. Download ZURUV and
                 get started.
               </p>

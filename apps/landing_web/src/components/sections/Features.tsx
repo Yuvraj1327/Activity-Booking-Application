@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function Features() {
   return (
-    <section id="features" aria-labelledby="features-title" className="bg-surface py-20 sm:py-24">
+    <section id="features" aria-labelledby="features-title" className="bg-surface py-14 sm:py-24">
       <Container>
         <SectionHeading
           id="features-title"
@@ -15,13 +15,13 @@ export function Features() {
           description="One app for players and venue owners: find a venue, book a slot, pay online and check in."
         />
 
-        <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 sm:mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ title, description, icon: Icon, audience, showSports }) => {
             const owner = audience === "owner";
             return (
               <li
                 key={title}
-                className="group flex flex-col rounded-2xl border border-line bg-white p-6 shadow-card transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="group flex flex-col rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <div className="flex items-start justify-between">
                   <span

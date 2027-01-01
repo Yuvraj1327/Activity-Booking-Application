@@ -25,14 +25,14 @@ export function SectionHeading({ eyebrow, title, description, id, align = "cente
       <h2
         id={id}
         className={clsx(
-          "mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl",
+          "mt-3 text-balance text-[1.75rem] leading-tight font-extrabold sm:leading-tight tracking-tight sm:text-4xl",
           inverse ? "text-white" : "text-navy",
         )}
       >
         {title}
       </h2>
       {description && (
-        <p className={clsx("mt-4 text-lg leading-relaxed", inverse ? "text-white/70" : "text-muted")}>
+        <p className={clsx("mt-3 text-base leading-relaxed sm:mt-4 sm:text-lg", inverse ? "text-white/70" : "text-muted")}>
           {description}
         </p>
       )}

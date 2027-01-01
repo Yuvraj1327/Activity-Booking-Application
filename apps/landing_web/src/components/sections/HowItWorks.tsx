@@ -11,7 +11,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
  */
 export function HowItWorks() {
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className="py-20 sm:py-24">
+    <section id="how-it-works" aria-labelledby="how-title" className="py-14 sm:py-24">
       <Container>
         <Reveal>
           <SectionHeading
@@ -22,14 +22,14 @@ export function HowItWorks() {
           />
         </Reveal>
 
-        <ol className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-10 sm:mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(({ title, description, icon: Icon }, index) => {
             const last = index === steps.length - 1;
             return (
               <li key={title} className="relative">
                 <Reveal
                   delay={index * 100}
-                  className="grid grid-cols-[3.5rem_1fr] gap-x-4 sm:grid-cols-1 sm:gap-y-5 lg:justify-items-center"
+                  className="grid grid-cols-[3.5rem_1fr] gap-x-4 sm:grid-cols-1 sm:gap-y-5 sm:justify-items-center"
                 >
                   <span
                     aria-hidden
@@ -38,7 +38,7 @@ export function HowItWorks() {
                     {index + 1}
                   </span>
 
-                  <div className="group w-full rounded-2xl border border-line bg-white p-6 shadow-card transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                  <div className="group w-full rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                     <span className="flex size-11 items-center justify-center rounded-xl bg-tint text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-white">
                       <Icon aria-hidden className="size-5" />
                     </span>

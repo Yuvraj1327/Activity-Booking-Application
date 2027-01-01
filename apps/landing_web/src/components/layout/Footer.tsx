@@ -5,13 +5,13 @@ import { CONTACT_SECTION_ID, siteConfig, socialLinks } from "@/config/site";
 import { legalLinks, navLinks, sectionHref } from "@/content/navigation";
 import { Container } from "@/components/ui/Container";
 
-const linkClass = "inline-block rounded py-1 text-white/70 transition-colors duration-200 hover:text-white";
+const linkClass = "inline-block rounded py-2.5 text-white/70 sm:py-1 transition-colors duration-200 hover:text-white";
 
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
       <h2 className="text-sm font-bold uppercase tracking-widest text-white">{title}</h2>
-      <ul className="mt-3 space-y-1 text-sm">{children}</ul>
+      <ul className="mt-2 text-sm sm:mt-3 sm:space-y-1">{children}</ul>
     </div>
   );
 }
@@ -25,7 +25,7 @@ function StoreLink({ name, href }: { name: string; href: string | null }) {
           {name}
         </a>
       ) : (
-        <span className="inline-block py-1 text-white/60">
+        <span className="inline-block py-2.5 text-white/60 sm:py-1">
           {name} <span className="text-xs">(coming soon)</span>
         </span>
       )}
@@ -41,9 +41,9 @@ export function Footer() {
 
   return (
     <footer className="on-dark bg-navy text-white">
-      <Container className="py-14 sm:py-16">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
-          <div className="sm:col-span-2 lg:col-span-1">
+      <Container className="py-12 sm:py-16">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
+          <div className="col-span-2 lg:col-span-1">
             <Link to="/" aria-label="ZURUV home" className="inline-block rounded-md">
               <img src={logoDark} alt="ZURUV" width={171} height={36} loading="lazy" decoding="async" className="h-9 w-auto" />
             </Link>

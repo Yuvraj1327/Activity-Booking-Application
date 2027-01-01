@@ -18,7 +18,7 @@ export function ForOwners() {
     <section
       id={OWNERS_SECTION_ID}
       aria-labelledby="owners-title"
-      className="on-dark overflow-hidden bg-navy py-20 text-white sm:py-24"
+      className="on-dark overflow-hidden bg-navy py-14 text-white sm:py-24"
     >
       <Container className="grid items-center gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <div>

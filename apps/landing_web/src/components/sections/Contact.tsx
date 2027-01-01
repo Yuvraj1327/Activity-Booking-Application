@@ -24,7 +24,7 @@ export function Contact() {
   const { email } = siteConfig.contact;
 
   return (
-    <section id={CONTACT_SECTION_ID} aria-labelledby="contact-title" className="bg-surface py-20 sm:py-24">
+    <section id={CONTACT_SECTION_ID} aria-labelledby="contact-title" className="bg-surface py-14 sm:py-24">
       <Container>
         <Reveal>
           <SectionHeading
@@ -35,7 +35,7 @@ export function Contact() {
           />
         </Reveal>
 
-        <div className="mt-14 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+        <div className="mt-10 sm:mt-14 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
           <Reveal className="space-y-4">
             <InfoCard icon={Mail} title="Email">
               {email ? (

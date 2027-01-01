@@ -71,10 +71,13 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ButtonLink to={sectionHref(DOWNLOAD_TARGET_ID)} className="hidden sm:inline-flex">
+          {/* Wrapper hides it: "hidden" on the button itself loses to its own "inline-flex". */}
+          <div className="hidden sm:block">
+            <ButtonLink to={sectionHref(DOWNLOAD_TARGET_ID)}>
             <Download aria-hidden className="size-4" />
             Download App
           </ButtonLink>
+          </div>
           <button
             ref={toggleRef}
             type="button"
@@ -90,7 +93,7 @@ export function Navbar() {
       </Container>
 
       {open && (
-        <div id={MENU_ID} className="border-t border-line bg-white lg:hidden">
+        <div id={MENU_ID} className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-white lg:hidden">
           <Container className="py-4">
             <nav aria-label="Mobile">
               <ul className="flex flex-col gap-1">
