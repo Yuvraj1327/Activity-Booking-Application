@@ -1,6 +1,8 @@
 import { siteConfig } from "@/config/site";
 import { about, values } from "@/content/about";
 import playersAndVenue from "@/assets/about/players-and-venue.webp";
+import { communityPhoto } from "@/content/photos";
+import { Photo } from "@/components/ui/Photo";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -9,19 +11,21 @@ export function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="bg-surface py-14 sm:py-24">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        {/* Visual: real ZURUV illustration of players connecting to a venue */}
-        <Reveal className="relative">
-          <div className="overflow-hidden rounded-3xl border border-line bg-white p-2 shadow-card sm:p-3">
+        <Reveal className="relative pb-16">
+          <div className="overflow-hidden rounded-3xl shadow-card">
+            <Photo src={communityPhoto.src} alt={communityPhoto.alt} width={960} height={640} className="aspect-[3/2] w-full" />
+          </div>
+          <div className="absolute bottom-0 right-3 w-44 rounded-2xl border border-line bg-white p-1.5 shadow-card sm:w-60">
             <img
               src={playersAndVenue}
               alt="Illustration of players with their sports gear connected to a sports venue, a map and a booking calendar"
               width={1200}
               height={800}
               loading="lazy"
-              className="aspect-[3/2] w-full rounded-2xl object-cover"
+              className="aspect-[3/2] w-full rounded-xl object-cover"
             />
           </div>
-          <p className="absolute -bottom-4 right-4 rounded-full border border-line bg-white px-5 py-2 text-sm font-bold text-primary shadow-card sm:right-8">
+          <p className="absolute bottom-6 left-3 rounded-full border border-line bg-white px-5 py-2 text-sm font-bold text-primary shadow-card">
             {siteConfig.tagline}
           </p>
         </Reveal>

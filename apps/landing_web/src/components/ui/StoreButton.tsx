@@ -9,7 +9,7 @@ type Props = {
 };
 
 const base =
-  "inline-flex h-14 w-full max-w-72 items-center justify-center sm:w-auto sm:min-w-[11.5rem] sm:justify-start gap-3 rounded-xl bg-navy px-5 text-left text-white";
+  "inline-flex h-14 w-full max-w-72 items-center justify-center sm:w-auto sm:min-w-[11.5rem] sm:justify-start gap-3 rounded-xl bg-navy px-5 ring-1 ring-white/25 text-left text-white";
 
 /**
  * Store download button. These are plain ZURUV-styled buttons, NOT the official store

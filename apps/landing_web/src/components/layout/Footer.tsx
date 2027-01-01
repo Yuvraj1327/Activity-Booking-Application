@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import logoDark from "@/assets/brand/logo-dark.webp";
 import { CONTACT_SECTION_ID, siteConfig, socialLinks } from "@/config/site";
 import { legalLinks, navLinks, sectionHref } from "@/content/navigation";
+import { photoCredits } from "@/content/photos";
 import { Container } from "@/components/ui/Container";
 
 const linkClass = "inline-block rounded py-2.5 text-white/70 sm:py-1 transition-colors duration-200 hover:text-white";
@@ -108,6 +109,24 @@ export function Footer() {
             {/* The year is fixed at build time in the prerendered HTML and recomputed in the browser. */}
             <span suppressHydrationWarning>&copy; {year}</span> {siteConfig.name}. All rights reserved.
           </p>
+          <details className="mt-3">
+            <summary className="cursor-pointer py-1">Photo credits</summary>
+            <p className="mt-2">Photographs are cropped and resized. Other photos are public domain (CC0).</p>
+            <ul className="mt-2 space-y-1">
+              {photoCredits.map((credit) => (
+                <li key={credit.source}>
+                  {credit.subject}:{" "}
+                  <a href={credit.source} target="_blank" rel="noopener noreferrer" className="underline">
+                    {credit.author}
+                  </a>
+                  ,{" "}
+                  <a href={credit.licenceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                    {credit.licence}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       </Container>
     </footer>

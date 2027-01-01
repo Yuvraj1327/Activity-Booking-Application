@@ -1,5 +1,6 @@
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { Hero } from "@/components/sections/Hero";
+import { Activities } from "@/components/sections/Activities";
 import { Features } from "@/components/sections/Features";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { About } from "@/components/sections/About";
@@ -12,6 +13,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <Activities />
       <Features />
       <HowItWorks />
       <About />

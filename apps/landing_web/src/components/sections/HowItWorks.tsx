@@ -11,11 +11,12 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
  */
 export function HowItWorks() {
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className="py-14 sm:py-24">
+    <section id="how-it-works" aria-labelledby="how-title" className="on-dark bg-navy py-14 sm:py-24">
       <Container>
         <Reveal>
           <SectionHeading
             id="how-title"
+            tone="inverse"
             eyebrow="How it works"
             title="From search to game day in four steps"
             description="Booking a game with ZURUV is simple."
@@ -33,7 +34,7 @@ export function HowItWorks() {
                 >
                   <span
                     aria-hidden
-                    className="relative z-10 flex size-14 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-white shadow-card ring-8 ring-white"
+                    className="relative z-10 flex size-14 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-white shadow-card ring-8 ring-navy"
                   >
                     {index + 1}
                   </span>
@@ -55,12 +56,12 @@ export function HowItWorks() {
                     {/* mobile: vertical dashed line from this node down to the next */}
                     <span
                       aria-hidden
-                      className="absolute -bottom-6 left-[calc(1.75rem-1px)] top-14 border-l-2 border-dashed border-primary/30 sm:hidden"
+                      className="absolute -bottom-6 left-[calc(1.75rem-1px)] top-14 border-l-2 border-dashed border-white/30 sm:hidden"
                     />
                     {/* desktop: horizontal dashed line to the next node (4 columns, gap-6) */}
                     <span
                       aria-hidden
-                      className="absolute left-[calc(50%+2.25rem)] top-[calc(1.75rem-1px)] hidden w-[calc(100%-3rem)] border-t-2 border-dashed border-primary/30 lg:block"
+                      className="absolute left-[calc(50%+2.25rem)] top-[calc(1.75rem-1px)] hidden w-[calc(100%-3rem)] border-t-2 border-dashed border-white/30 lg:block"
                     />
                   </>
                 )}

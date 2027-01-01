@@ -4,6 +4,8 @@ import { OWNERS_SECTION_ID, sectionHref } from "@/content/navigation";
 import { capabilities, ownersCopy } from "@/content/owners";
 import manageBookings from "@/assets/owners/manage-bookings.webp";
 import listVenue from "@/assets/owners/list-venue.webp";
+import { facilityPhoto } from "@/content/photos";
+import { Photo } from "@/components/ui/Photo";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
@@ -64,27 +66,28 @@ export function ForOwners() {
           </Reveal>
         </div>
 
-        {/* Visual: real ZURUV owner illustrations (calendar + bookings, venue listing) */}
-        <Reveal delay={150} className="relative pb-8 sm:pb-10">
-          <div className="rounded-3xl bg-white p-2 shadow-phone sm:p-3">
+        {/* Facility photograph, with the ZURUV owner illustrations beneath */}
+        <Reveal delay={150} className="relative">
+          <div className="overflow-hidden rounded-3xl shadow-phone">
+            <Photo src={facilityPhoto.src} alt={facilityPhoto.alt} width={960} height={640} className="aspect-[3/2] w-full" />
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-3">
             <img
               src={manageBookings}
               alt="Illustration of a sports venue next to a booking calendar with confirmed bookings"
               width={1200}
               height={800}
               loading="lazy"
-              className="aspect-[3/2] w-full rounded-2xl object-cover"
+              className="aspect-[3/2] w-full rounded-2xl bg-white object-cover p-1.5"
             />
-          </div>
-
-          <div className="absolute bottom-0 left-3 w-40 rounded-2xl bg-white p-1.5 shadow-phone sm:-left-6 sm:w-56">
             <img
               src={listVenue}
               alt="Illustration of a venue listing with photo and checklist"
               width={1200}
               height={800}
               loading="lazy"
-              className="aspect-[3/2] w-full rounded-xl object-cover"
+              className="aspect-[3/2] w-full rounded-2xl bg-white object-cover p-1.5"
             />
           </div>
 

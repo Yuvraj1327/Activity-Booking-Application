@@ -47,12 +47,14 @@ export function HeroVisual() {
 
       <PhoneScreen
         image={discover}
+        lazy
         title="Discover venues near you"
         text="Browse courts, turfs, gyms, pools and more in your city."
         className="left-0 top-12 w-[164px] -rotate-6 min-[400px]:w-[190px] sm:w-[228px]"
       />
       <PhoneScreen
         image={book}
+        lazy
         title="Book in a few taps"
         text="Check live availability, pick a time and pay securely."
         className="right-0 top-2 z-10 w-[180px] rotate-3 min-[400px]:w-[208px] sm:w-[246px]"
@@ -80,7 +82,7 @@ export function HeroVisual() {
       {/* Real sport icons from the app */}
       <div className="absolute bottom-0 left-0 z-20 flex items-center gap-1 rounded-2xl border border-line bg-white p-2 shadow-card sm:-left-2">
         {sports.slice(0, 5).map((sport) => (
-          <img key={sport.name} src={sport.icon} alt="" width={36} height={36} className="size-7 sm:size-9" />
+          <img key={sport.name} src={sport.icon} alt="" width={36} height={36} loading="lazy" decoding="async" className="size-7 sm:size-9" />
         ))}
       </div>
     </div>
